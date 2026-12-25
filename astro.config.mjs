@@ -7,7 +7,11 @@ import icon from 'astro-icon';
 
 export default defineConfig({
   site: 'https://itcodecraft.tech',
-  integrations: [react(), icon(), sitemap({ filter: (page) => !/\/(oferta|privacy)\/$/.test(page) })],
+  redirects: {
+    // старий URL курсу (реклама, закладки, пошук) → новий
+    "/frontend": "/fullstack",
+  },
+  integrations: [react(), icon(), sitemap({ filter: (page) => !/\/(oferta|privacy|frontend)\/$/.test(page) })],
   build: {
     inlineStylesheets: "always",
   },
