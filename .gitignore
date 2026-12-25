@@ -29,3 +29,5 @@ types.d.ts
 
 # Claude Code local settings (personal permissions; may contain secrets)
 .claude/settings.local.json
+# Astro: згенеровані типи й кеш (створюються під час dev/build)
+.astro/
