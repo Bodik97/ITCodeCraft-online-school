@@ -7,7 +7,7 @@ import icon from 'astro-icon';
 
 export default defineConfig({
   site: 'https://itcodecraft.tech',
-  integrations: [react(), icon(), sitemap()],
+  integrations: [react(), icon(), sitemap({ filter: (page) => !/\/(oferta|privacy)\/$/.test(page) })],
   build: {
     inlineStylesheets: "always",
   },

@@ -1,0 +1,54 @@
+---
+import { Image } from "astro:assets";
+import content from "@/data/academy.json";
+import heroImage from "@/assets/academy/hero.webp";
+
+const { hero } = content;
+
+// Декор: координати вогників збігаються з платформами на ілюстрації
+const lamps = [[52, 71], [62, 59], [71, 50], [78, 42], [73, 36], [78, 29], [84.5, 24]];
+const stars = [[4, 12, 3], [11, 34, 2], [19, 8, 2], [27, 20, 3], [34, 6, 2], [41, 15, 2], [47, 28, 2], [8, 58, 2]];
+const embers = [[5, 2, 12], [16, 7, 10], [29, 4, 13], [44, 9, 11], [56, 1, 12], [68, 6, 9], [79, 3, 11], [91, 8, 13]];
+---
+
+<section id="top" class="ac-hero">
+  <div class="ac-scene">
+    <div class="ac-scene-in">
+      <Image
+        src={heroImage}
+        alt={hero.imageAlt}
+        widths={[480, 768, 1024]}
+        sizes="(min-width: 900px) 840px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="ac-scene-img"
+      />
+      <div aria-hidden="true">
+        {lamps.map(([x, y], i) => <span class="ac-lamp" style={`left:${x}%;top:${y}%;animation-delay:${i * 0.5}s`} />)}
+        <span class="ac-beacon"></span>
+      </div>
+    </div>
+  </div>
+  <svg class="ac-ridge" aria-hidden="true" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 120C120 70 210 96 330 124S560 60 700 110s260 60 380 40 220-30 360 10v100H0z" fill="#1c1550"></path><path d="M0 190c140-50 260-20 390 0s250-40 400-10 250 40 380 20 170-10 270 0v60H0z" fill="#120e30"></path></svg>
+  <div aria-hidden="true">
+    {stars.map(([x, y, size], i) => <span class="ac-star" style={`left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${(i * 0.7) % 2.1}s`} />)}
+    {embers.map(([x, delay, dur]) => <span class="ac-ember" style={`left:${x}%;animation-delay:-${delay}s;animation-duration:${dur}s`} />)}
+  </div>
+  <div class="ac-hero-row">
+    <div class="ac-hero-col">
+      <p class="ac-hero-eyebrow">{hero.eyebrow}</p>
+      <h1 class="ac-h1">
+        {hero.titleLines.map((line) => <span class="ac-h1-line">{line} </span>)}
+        <span class="ac-h1-line ac-shimmer">{hero.titleAccent}</span>
+      </h1>
+      <p class="ac-hero-sub">{hero.subtitle}</p>
+      <div class="ac-hero-cta">
+        <a class="ac-btn ac-btn-gold ac-hero-btn ac-glow" href="#signup">{hero.ctaPrimary}</a>
+        <a class="ac-btn ac-btn-ghost ac-hero-btn ac-hero-2nd" href="#program">{hero.ctaSecondary}</a>
+      </div>
+      <p class="ac-hero-note">
+        {hero.note.map((item, i) => <Fragment>{i > 0 && " · "}<span>{item}</span></Fragment>)}
+      </p>
+    </div>
+  </div>
+</section>

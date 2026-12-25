@@ -1,0 +1,25 @@
+---
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import content from "@/data/privacy.json";
+import main from "@/data/main.json";
+import LegalDocument from "@/sections/legal/LegalDocument.astro";
+import Footer from "@/sections/home/Footer.astro";
+
+const runtimeData = {
+  openMenuLabel: main.navigation.openMenuLabel,
+  closeMenuLabel: main.navigation.closeMenuLabel,
+};
+---
+
+<HomeLayout
+  lang={content.meta.lang}
+  title={content.meta.title}
+  description={content.meta.description}
+  canonicalUrl={content.meta.canonical}
+  runtimeData={runtimeData}
+  pageGroup="legal"
+  noindex
+>
+  <LegalDocument doc={content} />
+  <Footer />
+</HomeLayout>

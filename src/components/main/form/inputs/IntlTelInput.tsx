@@ -89,6 +89,8 @@ export default function IntlTelInput({
                 className: cn(errors[name]?.message && 'input-field--error'),
                 'aria-invalid': errors[name] ? true : undefined,
                 'aria-label': 'Телефон',
+                autoComplete: 'tel',
+                inputMode: 'tel',
               }}
             />
           </span>

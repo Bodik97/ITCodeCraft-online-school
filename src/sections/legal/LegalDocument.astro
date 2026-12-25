@@ -1,0 +1,142 @@
+---
+import main from "@/data/main.json";
+
+type Block = {
+  type: string;
+  num?: string;
+  term?: string;
+  text?: string;
+  items?: string[];
+  rows?: { label: string; value: string }[];
+};
+
+export interface LegalContent {
+  ui: { backLabel: string; tocLabel: string };
+  title: string;
+  subtitle: string;
+  edition: string;
+  summary?: { title: string; items: { title: string; text: string }[]; note: string };
+  intro: string[];
+  sections: { id: string; title: string; blocks: Block[] }[];
+}
+
+interface Props {
+  doc: LegalContent;
+}
+
+const { doc } = Astro.props;
+const email = main.footerSection.email;
+
+const hrefFor = (value: string) => {
+  if (/^https?:\/\//.test(value)) return value;
+  if (value === email) return `mailto:${value}`;
+  if (/^\+\d+$/.test(value)) return `tel:${value}`;
+  return undefined;
+};
+// Підпункти на кшталт 4.1.3 зсуваємо, щоб було видно вкладеність
+const isNested = (num?: string) => (num?.split(".").length ?? 0) > 2;
+---
+
+<header id="site-header" class="h-header">
+  <div class="h-wrap">
+    <div class="h-header-bar">
+      <a href="/" class="h-logo" aria-label="ITCodeCraft — на головну">
+        <b>IT<span>Code</span>Craft</b>
+        <small>IT SCHOOL · ONLINE</small>
+      </a>
+      <a href="/" class="h-btn h-btn-ghost h-11 px-5 text-sm">{doc.ui.backLabel}</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="h-wrap pt-10 md:pt-14">
+  <article class="mx-auto flex max-w-[820px] flex-col gap-6">
+    <div class="flex flex-col gap-3">
+      <h1 class="text-[clamp(1.75rem,1.3rem+2vw,2.75rem)] leading-tight font-extrabold break-words">{doc.title}</h1>
+      <p class="text-[17px] leading-relaxed text-[var(--h-soft)]">{doc.subtitle}</p>
+      <p class="text-sm font-bold text-[var(--h-soft)]">{doc.edition}</p>
+    </div>
+
+    {
+      doc.summary && (
+        <section class="h-card flex flex-col gap-4 p-5 sm:p-8" aria-labelledby="legal-summary">
+          <h2 id="legal-summary" class="text-xl font-extrabold">{doc.summary.title}</h2>
+          <dl class="grid gap-3 sm:grid-cols-2">
+            {doc.summary.items.map((item) => (
+              <div class="h-tile p-4">
+                <dt class="font-extrabold">{item.title}</dt>
+                <dd class="mt-1 text-[15px] leading-relaxed text-[var(--h-soft)]">{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="text-sm text-[var(--h-soft)]">{doc.summary.note}</p>
+        </section>
+      )
+    }
+
+    <details class="group h-card px-5 sm:px-8">
+      <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-extrabold [&::-webkit-details-marker]:hidden">
+        {doc.ui.tocLabel}
+        <svg class="size-5 shrink-0 text-[var(--h-accent)] transition-transform group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <nav aria-label={doc.ui.tocLabel} class="pb-5">
+        <ul class="flex flex-col">
+          {doc.sections.map((section) => (
+            <li>
+              <a href={`#${section.id}`} class="flex min-h-11 items-center font-semibold text-[var(--h-accent)] hover:underline">{section.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+
+    <div class="h-card flex flex-col gap-10 p-5 text-base leading-relaxed text-[var(--h-soft)] [overflow-wrap:anywhere] sm:p-10">
+      <div class="flex flex-col gap-3">
+        {doc.intro.map((text) => <p>{text}</p>)}
+      </div>
+      {
+        doc.sections.map((section) => (
+          <section id={section.id} class="flex scroll-mt-28 flex-col gap-3" aria-labelledby={`${section.id}-title`}>
+            <h2 id={`${section.id}-title`} class="text-xl leading-snug font-extrabold text-[var(--h-text)] sm:text-2xl">{section.title}</h2>
+            {section.blocks.map((block) => {
+              if (block.type === "list") {
+                return (
+                  <ul class="list-disc space-y-2 pl-6">
+                    {block.items?.map((item) => <li>{item}</li>)}
+                  </ul>
+                );
+              }
+              if (block.type === "table") {
+                return (
+                  <dl class="flex flex-col">
+                    {block.rows?.map((row) => {
+                      const href = hrefFor(row.value);
+                      return (
+                        <div class="grid gap-1 border-t border-[var(--h-line)] py-3 sm:grid-cols-[240px_1fr] sm:gap-4">
+                          <dt class="text-sm">{row.label}</dt>
+                          <dd class="font-bold text-[var(--h-text)]">
+                            {href ? <a href={href} class="text-[var(--h-accent)] underline">{row.value}</a> : row.value}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                );
+              }
+              if (block.type === "formula") {
+                return <p class="h-tile p-4 font-bold text-[var(--h-text)]">{block.text}</p>;
+              }
+              return (
+                <p class:list={[isNested(block.num) && "sm:pl-6"]}>
+                  {block.num && <span class="font-bold text-[var(--h-text)]">{block.num}. </span>}
+                  {block.term && <strong class="text-[var(--h-text)]">{block.term} </strong>}
+                  {block.text}
+                </p>
+              );
+            })}
+          </section>
+        ))
+      }
+    </div>
+  </article>
+</main>

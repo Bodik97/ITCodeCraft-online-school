@@ -1,0 +1,17 @@
+---
+interface Props {
+  prevLabel: string;
+  nextLabel: string;
+  class?: string;
+}
+const { prevLabel, nextLabel, class: className } = Astro.props;
+---
+
+<div class:list={["ac-slider-nav", className]}>
+  <button type="button" class="ac-arrow" data-ac-slide="-1" aria-label={prevLabel}>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+  </button>
+  <button type="button" class="ac-arrow ac-arrow-next" data-ac-slide="1" aria-label={nextLabel}>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg>
+  </button>
+</div>

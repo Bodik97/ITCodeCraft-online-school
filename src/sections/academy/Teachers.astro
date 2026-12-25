@@ -1,0 +1,20 @@
+---
+import content from "@/data/academy.json";
+const { teachers } = content;
+---
+
+<section id="teachers" class="ac-sec">
+  <div class="ac-wrap">
+    <p class="ac-eyebrow">{teachers.eyebrow}</p>
+    <h2 class="ac-h2 ac-reveal">{teachers.title}</h2>
+    <p class="ac-lead">{teachers.text}</p>
+    <div class="ac-grid ac-grid-3">
+      {teachers.items.map((item) => (
+        <div class="ac-card ac-pad ac-reveal">
+          <h3 class="ac-h3 ac-sand">{item.title}</h3>
+          <p class="ac-text">{item.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+---
+import "@/styles/global.css";
+import "@/styles/academy/theme.css";
+import data from "@/data/academy.json";
+import BaseLandingLayout from "@/layouts/BaseLandingLayout.astro";
+
+const { meta, brand, crm } = data;
+const adsSendTo = import.meta.env.PUBLIC_GOOGLE_ADS_SEND_TO_FRONTEND?.trim();
+
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Course",
+  name: "Full-Stack курс для підлітків 12–17 років",
+  description: meta.description,
+  inLanguage: meta.lang,
+  provider: {
+    "@type": "EducationalOrganization",
+    name: `${brand.primary}${brand.accent}`,
+    url: new URL("/", meta.canonical).href,
+  },
+});
+---
+
+<BaseLandingLayout
+  pageGroup="frontend"
+  adsSendTo={adsSendTo}
+  title={meta.title}
+  description={meta.description}
+  lang={meta.lang}
+  canonicalUrl={meta.canonical}
+  bodyClass="academy-site"
+  fontsHref="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@500&family=Marck+Script&family=Nunito:wght@400;600;700;800;900&display=swap"
+  revealSelector=".ac-reveal"
+  progressCssVar="--ac-progress"
+  progressBarClass="ac-scroll-progress"
+  skipLinkFocusClass="focus:text-[#1c1405]"
+  jsonLd={jsonLd}
+  productName={crm.productName}
+  faviconHref="/assets/frontend/favicon.svg"
+>
+  <slot />
+</BaseLandingLayout>

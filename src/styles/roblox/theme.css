@@ -228,3 +228,18 @@ html:has(body.roblox-site) {
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out forwards;
 }
+
+/* Видимий фокус з клавіатури (WCAG 2.4.7). Поза шарами Tailwind — перебиває outline-hidden / focus:outline-none.
+   На світлих секціях — індиго, на темних — бурштин (контраст ≥ 3:1 з обома фонами). */
+body.roblox-site :focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 3px;
+}
+body.roblox-site :is(.bg-\[\#041424\], .bg-\[\#0F172A\], .bg-\[\#0B1120\], footer) :focus-visible {
+  outline-color: #fbbf24;
+}
+/* Тригери FAQ заповнюють картку з overflow-hidden — кільце малюємо всередині, щоб його не обрізало */
+body.roblox-site .faq-trigger:focus-visible {
+  outline-offset: -3px;
+  border-radius: 1rem;
+}

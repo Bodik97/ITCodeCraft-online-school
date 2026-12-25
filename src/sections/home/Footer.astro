@@ -4,6 +4,8 @@ import { Icon } from "astro-icon/components";
 
 const f = content.footerSection;
 const currentYear = new Date().getFullYear();
+// Якорі меню існують лише на головній: з інших сторінок ведемо на /#…
+const anchorBase = Astro.url.pathname === "/" ? "" : "/";
 ---
 
 <footer class="h-wrap pt-16 pb-3 md:pb-6">
@@ -27,7 +29,7 @@ const currentYear = new Date().getFullYear();
 
     <nav class="flex flex-col gap-1" aria-label={f.navigationTitle}>
       <h2 class="text-sm font-bold tracking-widest text-[var(--h-muted)] uppercase">{f.navigationTitle}</h2>
-      {f.navigationLinks.map((link) => <a href={link.href} class="inline-flex min-h-10 items-center self-start font-semibold text-[var(--h-soft)] hover:text-[var(--h-text)]">{link.name}</a>)}
+      {f.navigationLinks.map((link) => <a href={`${anchorBase}${link.href}`} class="inline-flex min-h-10 items-center self-start font-semibold text-[var(--h-soft)] hover:text-[var(--h-text)]">{link.name}</a>)}
     </nav>
 
     <div class="flex flex-col gap-3">
@@ -46,8 +48,8 @@ const currentYear = new Date().getFullYear();
     <div class="flex flex-col gap-3 border-t border-[var(--h-line)] pt-6 text-sm text-[var(--h-muted)] md:col-span-3 md:flex-row md:items-center md:justify-between">
       <p>© {currentYear} {f.copyrightSuffix}</p>
       <div class="flex flex-wrap gap-x-6 gap-y-2">
-        <a href={f.privacyPolicy.href} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center hover:text-[var(--h-text)]">{f.privacyPolicy.text}</a>
-        <a href={f.offerAgreement.href} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center hover:text-[var(--h-text)]">{f.offerAgreement.text}</a>
+        <a href={f.privacyPolicy.href} class="inline-flex min-h-10 items-center hover:text-[var(--h-text)]">{f.privacyPolicy.text}</a>
+        <a href={f.offerAgreement.href} class="inline-flex min-h-10 items-center hover:text-[var(--h-text)]">{f.offerAgreement.text}</a>
       </div>
     </div>
   </div>

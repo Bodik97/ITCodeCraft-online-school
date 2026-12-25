@@ -24,6 +24,13 @@ interface FormInput {
   defaultValue?: any;
 }
 
+// Автозаповнення браузером (WCAG 1.3.5): ім'я та email батьків
+function autoCompleteFor(name: string, type: FormInput['type']): string | undefined {
+  if (type === 'email') return 'email';
+  if (/^(name|parentName|fullName)$/i.test(name)) return 'name';
+  return undefined;
+}
+
 function Input({
   name,
   type,
@@ -47,6 +54,7 @@ function Input({
             setCountry={setCountry}
             name="phone"
             country={country}
+            label={title}
           />
         );
       case 'select':
@@ -123,6 +131,8 @@ function Input({
                 type={type}
                 {...register(name)}
                 placeholder={placeholder}
+                autoComplete={autoCompleteFor(name, type)}
+                aria-invalid={errors[name] ? true : undefined}
                 suppressHydrationWarning={true}
               />
             </span>
