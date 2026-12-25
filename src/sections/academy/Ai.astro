@@ -2,6 +2,11 @@
 import content from "@/data/academy.json";
 import SliderNav from "./SliderNav.astro";
 const { ai } = content;
+const icons = [
+  "M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12",
+  "M12 8V4H8M4 12a8 8 0 0 0 16 0M8 14h.01M16 14h.01M6 8h12v8H6z",
+  "M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z",
+];
 ---
 
 <section id="ai" class="ac-sec">
@@ -10,15 +15,18 @@ const { ai } = content;
       <div>
         <p class="ac-eyebrow">{ai.eyebrow}</p>
         <h2 class="ac-h2 ac-reveal">{ai.title}</h2>
+        <p class="ac-lead">{ai.text}</p>
       </div>
       <SliderNav prevLabel={ai.prevLabel} nextLabel={ai.nextLabel} class="ac-slider-nav--mobile" />
     </div>
-    <div class="ac-slider ac-slider-3" role="region" aria-label={ai.sliderLabel} tabindex="0">
-      {ai.items.map((item) => (
-        <div class:list={["ac-card ac-pad", item.paper && "ac-paper"]}>
-          <p class="ac-tech">{item.tech}</p>
-          <h3 class="ac-magic-title">{item.title}</h3>
-          <p class="ac-text ac-muted">{item.text}</p>
+    <div class="ac-slider ac-ai-grid" role="region" aria-label={ai.sliderLabel} tabindex="0">
+      {ai.items.map((item, i) => (
+        <div class="ac-card ac-pad ac-ai-card">
+          <span class="ac-ai-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={icons[i]}></path></svg></span>
+          <p class="ac-ai-tech">{item.tech}</p>
+          <h3 class="ac-h3">{item.title}</h3>
+          <p class="ac-text">{item.text}</p>
+          <p class="ac-parent"><span>{ai.parentLabel}</span>{item.parent}</p>
         </div>
       ))}
     </div>

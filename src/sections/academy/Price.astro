@@ -5,15 +5,30 @@ const { price } = content;
 
 <section id="price" class="ac-sec">
   <div class="ac-wrap">
-    <div class="ac-price ac-reveal">
-      <div>
-        <h2 class="ac-eyebrow">{price.title}</h2>
-        <p class="ac-price-value">{price.value} <span>{price.unit}</span></p>
-        <p class="ac-price-note">{price.note}</p>
-      </div>
+    <p class="ac-eyebrow">{price.eyebrow}</p>
+    <h2 class="ac-h2 ac-reveal">{price.title}</h2>
+    <p class="ac-lead">{price.text}</p>
+
+    <ul class="ac-packages">
+      {price.packages.map((pkg) => (
+        <li class:list={["ac-card ac-package", pkg.badge && "is-best"]}>
+          {pkg.badge && <span class="ac-package-badge">{pkg.badge}</span>}
+          <p class="ac-package-lessons"><span>{pkg.lessons}</span> {price.lessonsLabel}</p>
+          <p class="ac-package-period">{pkg.period}</p>
+          <p class="ac-package-price">{pkg.price} <span>{price.currency}</span></p>
+          <p class="ac-package-per">{pkg.perLesson} {price.currency} {price.perLessonLabel}</p>
+          <p class:list={["ac-package-saving", !pkg.saving && "is-empty"]}>{pkg.saving || "\u00a0"}</p>
+          <a class:list={["ac-btn ac-package-btn", pkg.badge ? "ac-btn-primary" : "ac-btn-ghost"]} href="#signup">{price.cta}</a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="ac-package-includes">
+      <p class="ac-package-includes-title">{price.featuresTitle}</p>
       <ul>
-        {price.features.map((f) => <li><span class="ac-gold" aria-hidden="true">✦</span>{f}</li>)}
+        {price.features.map((f) => <li><svg class="ac-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>{f}</li>)}
       </ul>
+      <p class="ac-price-note">{price.note}</p>
     </div>
   </div>
 </section>

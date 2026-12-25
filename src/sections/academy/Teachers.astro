@@ -10,8 +10,8 @@ const { teachers } = content;
     <p class="ac-lead">{teachers.text}</p>
     <div class="ac-grid ac-grid-3">
       {teachers.items.map((item) => (
-        <div class="ac-card ac-pad ac-reveal">
-          <h3 class="ac-h3 ac-sand">{item.title}</h3>
+        <div class="ac-card ac-pad ac-teacher ac-reveal">
+          <h3 class="ac-h3">{item.title}</h3>
           <p class="ac-text">{item.text}</p>
         </div>
       ))}

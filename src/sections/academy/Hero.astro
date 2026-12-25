@@ -1,54 +1,85 @@
 ---
-import { Image } from "astro:assets";
 import content from "@/data/academy.json";
-import heroImage from "@/assets/academy/hero.webp";
 
 const { hero } = content;
-
-// Декор: координати вогників збігаються з платформами на ілюстрації
-const lamps = [[52, 71], [62, 59], [71, 50], [78, 42], [73, 36], [78, 29], [84.5, 24]];
-const stars = [[4, 12, 3], [11, 34, 2], [19, 8, 2], [27, 20, 3], [34, 6, 2], [41, 15, 2], [47, 28, 2], [8, 58, 2]];
-const embers = [[5, 2, 12], [16, 7, 10], [29, 4, 13], [44, 9, 11], [56, 1, 12], [68, 6, 9], [79, 3, 11], [91, 8, 13]];
+// Декоративний фрагмент коду: рядки з токенами [клас, текст]
+const code: [string, string][][] = [
+  [["k", "import"], ["", " { useState } "], ["k", "from"], ["s", " \"react\""], ["", ";"]],
+  [["k", "import"], ["", " { askAI } "], ["k", "from"], ["s", " \"./api\""], ["", ";"]],
+  [],
+  [["k", "export function"], ["f", " Assistant"], ["", "() {"]],
+  [["", "  "], ["k", "const"], ["", " [answer, setAnswer] = "], ["f", "useState"], ["", "(\"\");"]],
+  [["", "  "], ["k", "async function"], ["f", " send"], ["", "(q) {"]],
+  [["", "    "], ["f", "setAnswer"], ["", "("], ["k", "await"], ["f", " askAI"], ["", "(q));"]],
+  [["", "  }"]],
+  [["", "  "], ["k", "return"], ["", " <"], ["t", "Chat"], ["a", " onSend"], ["", "={send} "], ["a", "reply"], ["", "={answer} />;"]],
+  [["", "}"]],
+];
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const codeHtml = code
+  .map((line, i) => `<span class="n">${i + 1}</span>` + line.map(([c, t]) => (c ? `<span class="${c}">${esc(t)}</span>` : esc(t))).join("") + (i === code.length - 1 ? '<span class="ac-caret"></span>' : ""))
+  .join("\n");
 ---
 
 <section id="top" class="ac-hero">
-  <div class="ac-scene">
-    <div class="ac-scene-in">
-      <Image
-        src={heroImage}
-        alt={hero.imageAlt}
-        widths={[480, 768, 1024]}
-        sizes="(min-width: 900px) 840px, 100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="ac-scene-img"
-      />
-      <div aria-hidden="true">
-        {lamps.map(([x, y], i) => <span class="ac-lamp" style={`left:${x}%;top:${y}%;animation-delay:${i * 0.5}s`} />)}
-        <span class="ac-beacon"></span>
+  <div class="ac-wrap">
+    <div class="ac-hero-row">
+      <div>
+        <p class="ac-hero-eyebrow">{hero.eyebrow}</p>
+        <h1 class="ac-h1">
+          {hero.title.map((line) => <span class="ac-h1-line">{line} </span>)}
+          <span class="ac-h1-line ac-h1-accent">{hero.titleAccent}</span>
+        </h1>
+        <p class="ac-hero-sub">{hero.subtitle}</p>
+        <div class="ac-hero-cta">
+          <a class="ac-btn ac-btn-primary ac-hero-btn" href="#signup">
+            {hero.ctaPrimary}
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+          </a>
+          <a class="ac-btn ac-btn-ghost ac-hero-btn" href="#program">{hero.ctaSecondary}</a>
+        </div>
+        <p class="ac-hero-note">
+          {hero.note.map((item, i) => <Fragment>{i > 0 && " · "}<span>{item}</span></Fragment>)}
+        </p>
+        <dl class="ac-stats">
+          {hero.stats.map((s) => (
+            <div>
+              <dt class="sr-only">{s.label}</dt>
+              <dd><span class="ac-stat-value">{s.value}</span><p class="ac-stat-label">{s.label}</p></dd>
+            </div>
+          ))}
+        </dl>
       </div>
+
+      <figure class="ac-visual" aria-label={hero.visualLabel}>
+        <div class="ac-window" aria-hidden="true">
+          <div class="ac-window-bar"><i class="ac-dot"></i><i class="ac-dot"></i><i class="ac-dot"></i><span class="ac-tab">Assistant.tsx</span></div>
+          <pre class="ac-code" set:html={codeHtml}></pre>
+        </div>
+        <div class="ac-app" aria-hidden="true">
+          <div class="ac-app-head">
+            <span class="ac-app-logo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0b1020" stroke-width="2.4" stroke-linecap="round"><path d="m8 9-3 3 3 3M16 9l3 3-3 3"></path></svg></span>
+            Study Assistant
+            <span class="ac-app-badge">online</span>
+          </div>
+          <p class="ac-msg ac-msg-user">Поясни, чому кнопка не реагує?</p>
+          <p class="ac-msg ac-msg-ai"><b>AI:</b> Обробник не під'єднано. Додай <code>onClick=&#123;send&#125;</code> — і перевір у консолі.</p>
+          <div class="ac-app-input">Запитай щось…<span class="ac-app-send"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></div>
+        </div>
+      </figure>
     </div>
-  </div>
-  <svg class="ac-ridge" aria-hidden="true" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 120C120 70 210 96 330 124S560 60 700 110s260 60 380 40 220-30 360 10v100H0z" fill="#1c1550"></path><path d="M0 190c140-50 260-20 390 0s250-40 400-10 250 40 380 20 170-10 270 0v60H0z" fill="#120e30"></path></svg>
-  <div aria-hidden="true">
-    {stars.map(([x, y, size], i) => <span class="ac-star" style={`left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${(i * 0.7) % 2.1}s`} />)}
-    {embers.map(([x, delay, dur]) => <span class="ac-ember" style={`left:${x}%;animation-delay:-${delay}s;animation-duration:${dur}s`} />)}
-  </div>
-  <div class="ac-hero-row">
-    <div class="ac-hero-col">
-      <p class="ac-hero-eyebrow">{hero.eyebrow}</p>
-      <h1 class="ac-h1">
-        {hero.titleLines.map((line) => <span class="ac-h1-line">{line} </span>)}
-        <span class="ac-h1-line ac-shimmer">{hero.titleAccent}</span>
-      </h1>
-      <p class="ac-hero-sub">{hero.subtitle}</p>
-      <div class="ac-hero-cta">
-        <a class="ac-btn ac-btn-gold ac-hero-btn ac-glow" href="#signup">{hero.ctaPrimary}</a>
-        <a class="ac-btn ac-btn-ghost ac-hero-btn ac-hero-2nd" href="#program">{hero.ctaSecondary}</a>
-      </div>
-      <p class="ac-hero-note">
-        {hero.note.map((item, i) => <Fragment>{i > 0 && " · "}<span>{item}</span></Fragment>)}
-      </p>
+
+    <div class="ac-audience">
+      {hero.audience.map((group) => (
+        <div class="ac-audience-card">
+          <p class="ac-audience-label">{group.label}</p>
+          <ul>
+            {group.items.map((item) => (
+              <li><svg class="ac-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </div>
 </section>

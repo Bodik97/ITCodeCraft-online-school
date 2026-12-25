@@ -14,7 +14,7 @@ const [titleBefore, titleAfter] = hasMark ? section.liveBadgePrefix.split(markWo
 const skillMeta: Record<string, { href: string; icon: string; tone: string }> = {
   Minecraft: { href: "/minecraft", icon: "lucide:pickaxe", tone: "h-tone-green" },
   Roblox: { href: "/roblox", icon: "lucide:gamepad-2", tone: "h-tone-coral" },
-  Frontend: { href: "/fullstack", icon: "lucide:code-xml", tone: "h-tone-violet" },
+  "Full-Stack": { href: "/fullstack", icon: "lucide:code-xml", tone: "h-tone-violet" },
   Scratch: { href: "/scratch", icon: "lucide:puzzle", tone: "h-tone-amber" },
 };
 const skills = courses
@@ -22,7 +22,7 @@ const skills = courses
   .map((c) => ({ ...skillMeta[c.title], title: c.title, age: c.age }));
 
 // Колаж обкладинок курсів у банері
-const collage = ["minecraft", "roblox", "frontend"].map((img) => courses.find((c) => c.image === img)).filter(Boolean);
+const collage = ["minecraft", "roblox", "fullstack"].map((img) => courses.find((c) => c.image === img)).filter(Boolean);
 
 const statTones = ["h-tone-violet", "h-tone-green", "h-tone-amber"];
 const features = content.registerSection.features;

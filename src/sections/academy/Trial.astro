@@ -2,7 +2,6 @@
 import content from "@/data/academy.json";
 import SliderNav from "./SliderNav.astro";
 const { trial } = content;
-const roman = ["I", "II", "III", "IV", "V", "VI"];
 ---
 
 <section id="trial" class="ac-sec">
@@ -19,7 +18,7 @@ const roman = ["I", "II", "III", "IV", "V", "VI"];
       {trial.steps.map((step, i) => (
         <div class="ac-card ac-pad">
           <div class="ac-step-top">
-            <span class="ac-numeral" aria-hidden="true">{roman[i]}</span>
+            <span class="ac-step-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <span class="ac-step-min">{step.min}</span>
           </div>
           <h3 class="ac-h3">{step.title}</h3>

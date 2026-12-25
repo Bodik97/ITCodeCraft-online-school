@@ -1,0 +1,69 @@
+---
+import content from "@/data/academy.json";
+import SliderNav from "./SliderNav.astro";
+
+const { projects } = content;
+---
+
+<section id="projects" class="ac-sec">
+  <div class="ac-wrap">
+    <div class="ac-head">
+      <div>
+        <p class="ac-eyebrow">{projects.eyebrow}</p>
+        <h2 class="ac-h2 ac-reveal">{projects.title}</h2>
+        <p class="ac-lead">{projects.text}</p>
+      </div>
+      <SliderNav prevLabel={projects.prevLabel} nextLabel={projects.nextLabel} />
+    </div>
+    <div class="ac-slider ac-slider-wide" role="region" aria-label={projects.sliderLabel} tabindex="0">
+      {projects.items.map((p) => (
+        <article class="ac-card ac-project-card">
+          {/* Схематичний макет інтерфейсу — декоративний */}
+          <div class="ac-shot" aria-hidden="true">
+            <div class="ac-ui">
+              <div class="ac-ui-bar"><i></i><i></i><i></i></div>
+              {p.kind === "portfolio" && (
+                <div class="ac-ui-in">
+                  <div class="ac-row"><span class="ac-av"></span><div style="flex:1;display:grid;gap:6px"><span class="ac-l ac-w60" style="height:9px;background:#e6e9f2"></span><span class="ac-l ac-w45"></span></div></div>
+                  <span class="ac-l ac-l-acc ac-w30"></span>
+                  <div class="ac-row" style="height:52px"><span class="ac-box" style="height:100%"></span><span class="ac-box" style="height:100%"></span><span class="ac-box" style="height:100%"></span></div>
+                </div>
+              )}
+              {p.kind === "shop" && (
+                <div class="ac-ui-in">
+                  <div class="ac-row" style="justify-content:space-between"><span class="ac-l ac-w30" style="background:#e6e9f2"></span><span class="ac-l ac-l-teal" style="width:14%"></span></div>
+                  <div class="ac-row"><div class="ac-prod"><b></b><span class="ac-l ac-w80"></span><span class="ac-l ac-l-amb ac-w45"></span></div><div class="ac-prod"><b></b><span class="ac-l ac-w80"></span><span class="ac-l ac-l-amb ac-w45"></span></div><div class="ac-prod"><b></b><span class="ac-l ac-w80"></span><span class="ac-l ac-l-amb ac-w45"></span></div></div>
+                </div>
+              )}
+              {p.kind === "dashboard" && (
+                <div class="ac-ui-in">
+                  <div class="ac-row"><div class="ac-kpi"><b>1 284</b><span class="ac-l ac-w60"></span></div><div class="ac-kpi"><b>+32%</b><span class="ac-l ac-l-teal ac-w45"></span></div><div class="ac-kpi"><b>96</b><span class="ac-l ac-w60"></span></div></div>
+                  <div class="ac-bars"><b style="height:40%"></b><b style="height:62%"></b><b style="height:48%"></b><b style="height:88%"></b><b style="height:70%"></b><b style="height:56%"></b><b style="height:76%"></b></div>
+                </div>
+              )}
+              {p.kind === "assistant" && (
+                <div class="ac-ui-in">
+                  <p class="ac-bubble ac-bubble-u">Що таке API?</p>
+                  <p class="ac-bubble ac-bubble-a">Це «меню» сервісу: застосунок замовляє дані, а сервер їх повертає.</p>
+                  <p class="ac-bubble ac-bubble-u">Покажи приклад</p>
+                </div>
+              )}
+              {p.kind === "reviewer" && (
+                <div class="ac-ui-in">
+                  <div class="ac-diff"><span class="del">- if (user = null)</span><span class="add">+ if (user === null)</span></div>
+                  <p class="ac-note-ai"><b>AI</b> Тут присвоєння замість порівняння — умова завжди хибна.</p>
+                </div>
+              )}
+            </div>
+          </div>
+          <div class="ac-project-body">
+            <div class="ac-project-meta"><span class:list={["ac-tag", p.tag === "AI" && "ac-tag-ai"]}>{p.tag}</span><span>{p.module}</span></div>
+            <h3 class="ac-h3">{p.title}</h3>
+            <p class="ac-text">{p.text}</p>
+            <ul class="ac-chips">{p.stack.map((t) => <li class="ac-chip">{t}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

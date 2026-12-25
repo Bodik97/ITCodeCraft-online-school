@@ -7,12 +7,12 @@ const { phone, linkPhone, email } = main.footerSection;
 
 <footer class="ac-footer">
   <div class="ac-wrap ac-footer-row">
-    <span class="ac-footer-brand">{brand.primary}<span class="ac-gold">{brand.accent}</span></span>
+    <span class="ac-footer-brand">{brand.primary}<span class="ac-accent">{brand.accent}</span></span>
     <div class="ac-footer-links">
       <a href={linkPhone}>{phone}</a>
       <a href={`mailto:${email}`}>{email}</a>
       {footer.links.map((link) => <a href={link.href}>{link.text}</a>)}
-      <a href={footer.allCourses.href} class="ac-gold">{footer.allCourses.text}</a>
+      <a href={footer.allCourses.href} class="ac-accent">{footer.allCourses.text}</a>
     </div>
   </div>
 </footer>
