@@ -29,8 +29,11 @@ export default function TestimonialsCarousel({ items }: Props) {
         {items.map((t, i) => (
           <button
             key={i}
+            type="button"
             onClick={() => setIndex(i)}
-            className="relative transition-all duration-300 transform active:scale-90 focus:outline-none"
+            aria-label={`Відгук: ${t.name}`}
+            aria-pressed={i === index}
+            className="relative transition-all duration-300 transform active:scale-90 rounded-xl"
           >
             {/* Аватарки: w-11 (44px) на мобільних, w-16 (64px) на десктопі */}
             <div className={`
@@ -39,7 +42,7 @@ export default function TestimonialsCarousel({ items }: Props) {
                 ? "border-[#6366F1] scale-110 shadow-lg shadow-indigo-100" 
                 : "border-[#C7D2FE] opacity-70 hover:opacity-100"}
             `}>
-              <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
+              <img src={t.image} alt="" className="w-full h-full object-cover" />
             </div>
             
             <div className={`
@@ -97,6 +100,7 @@ export default function TestimonialsCarousel({ items }: Props) {
           {/* Стрілки */}
           <div className="flex gap-4 w-full justify-center lg:justify-start lg:w-auto">
             <button 
+              type="button"
               onClick={prev}
               className="flex-1 lg:flex-none w-14 h-12 flex items-center justify-center rounded-xl border-2 border-[#C7D2FE] text-[#6366F1] hover:bg-[#6366F1] hover:text-white transition-all active:scale-90"
               aria-label="Попередній"
@@ -104,6 +108,7 @@ export default function TestimonialsCarousel({ items }: Props) {
               <span className="text-xl md:text-2xl">←</span>
             </button>
             <button 
+              type="button"
               onClick={next}
               className="flex-1 lg:flex-none w-14 h-12 flex items-center justify-center rounded-xl border-2 border-[#C7D2FE] text-[#6366F1] hover:bg-[#6366F1] hover:text-white transition-all active:scale-90"
               aria-label="Наступний"

@@ -1,0 +1,42 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import content from "@/data/academy.json";
+import SliderNav from "./SliderNav.astro";
+
+const { program } = content;
+const images = import.meta.glob<{ default: ImageMetadata }>("/src/assets/academy/module-*.webp", { eager: true });
+const imageFor = (name: string) => images[`/src/assets/academy/${name}.webp`].default;
+---
+
+<section id="program" class="ac-sec">
+  <div class="ac-wrap">
+    <div class="ac-head">
+      <div>
+        <p class="ac-eyebrow">{program.eyebrow}</p>
+        <h2 class="ac-h2 ac-reveal">{program.title}</h2>
+      </div>
+      <SliderNav prevLabel={program.prevLabel} nextLabel={program.nextLabel} />
+    </div>
+    <div class="ac-slider" role="region" aria-label={program.sliderLabel} tabindex="0">
+      {program.modules.map((m) => (
+        <article class="ac-card ac-module">
+          <div class="ac-module-media">
+            <Image src={imageFor(m.image)} alt={m.alt} widths={[340, 680]} sizes="340px" loading="lazy" />
+            <span class:list={["ac-module-tag", `ac-lv-${m.level}`]}>{m.num} · {m.months}</span>
+          </div>
+          <div class="ac-module-body">
+            <p class="ac-magic">{m.magic}</p>
+            <h3 class="ac-h3">{m.title}</h3>
+            <p class="ac-tech">{m.tech}</p>
+            <p class="ac-project">✦ {m.project}</p>
+            <details>
+              <summary>{program.topicsLabel} <span class="ac-plus" aria-hidden="true">+</span></summary>
+              <ul>{m.topics.map((topic) => <li>{topic}</li>)}</ul>
+            </details>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

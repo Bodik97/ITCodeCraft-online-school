@@ -1,0 +1,31 @@
+---
+import content from "@/data/academy.json";
+import SliderNav from "./SliderNav.astro";
+const { trial } = content;
+const roman = ["I", "II", "III", "IV", "V", "VI"];
+---
+
+<section id="trial" class="ac-sec">
+  <div class="ac-wrap">
+    <div class="ac-head">
+      <div>
+        <p class="ac-eyebrow">{trial.eyebrow}</p>
+        <h2 class="ac-h2 ac-reveal">{trial.title}</h2>
+        <p class="ac-lead ac-muted">{trial.text}</p>
+      </div>
+      <SliderNav prevLabel={trial.prevLabel} nextLabel={trial.nextLabel} />
+    </div>
+    <div class="ac-slider ac-slider-steps" role="region" aria-label={trial.sliderLabel} tabindex="0">
+      {trial.steps.map((step, i) => (
+        <div class="ac-card ac-pad">
+          <div class="ac-step-top">
+            <span class="ac-numeral" aria-hidden="true">{roman[i]}</span>
+            <span class="ac-step-min">{step.min}</span>
+          </div>
+          <h3 class="ac-h3">{step.title}</h3>
+          <p class="ac-text ac-muted">{step.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

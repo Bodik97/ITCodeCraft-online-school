@@ -1,0 +1,18 @@
+---
+import content from "@/data/academy.json";
+const { brand, header } = content;
+---
+
+<div class="ac-sparks" data-ac-sparks aria-hidden="true"></div>
+<header class="ac-header">
+  <div class="ac-wrap ac-header-row">
+    <a href={brand.homeUrl} class="ac-logo" aria-label={brand.homeLabel}>
+      <svg aria-hidden="true" width="34" height="38" viewBox="0 0 40 44" fill="none"><path d="M20 2 37 8v13c0 10-7 17-17 21C10 38 3 31 3 21V8z" fill="#1d1640" stroke="#e9bf6b" stroke-width="2"></path><path d="m14 17-4 5 4 5M26 17l4 5-4 5M22 15l-4 14" stroke="#e9bf6b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span>{brand.primary}<span class="ac-gold">{brand.accent}</span></span>
+    </a>
+    <nav class="ac-nav" aria-label={header.navLabel}>
+      {header.links.map((link) => <a href={`#${link.id}`}>{link.label}</a>)}
+    </nav>
+    <a class="ac-btn ac-btn-gold ac-btn-sm" href="#signup">{header.ctaLabel}</a>
+  </div>
+</header>

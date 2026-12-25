@@ -1,0 +1,35 @@
+---
+import Form from "@/components/main/form/Form.tsx";
+import content from "@/data/academy.json";
+import main from "@/data/main.json";
+
+const { signup, crm } = content;
+const { phone, linkPhone, privacyPolicy } = main.footerSection;
+---
+
+<section class="ac-sec ac-sec-last">
+  <div id="signup" class="ac-signup" data-cta-section="signup">
+    <p class="ac-script">{signup.eyebrow}</p>
+    <h2 class="ac-signup-title">{signup.title}</h2>
+    <div class="ac-form" data-ac-form>
+      <Form
+        client:visible
+        formFields={signup.fields}
+        crmParams={{ product_name: crm.productName, product_id: "", redirectUrl: "", formId: crm.formId }}
+      />
+      <p class="ac-form-note">{signup.callNote}</p>
+      <p class="ac-form-note">
+        {signup.consentPrefix} <a href={privacyPolicy.href} target="_blank" rel="noopener noreferrer">{signup.consentLink}</a>
+      </p>
+    </div>
+    <div role="status">
+      <div data-ac-success hidden>
+        <p class="ac-form-result">{signup.successTitle}</p>
+        <p>{signup.successText}</p>
+      </div>
+    </div>
+    <div role="alert">
+      <p class="ac-form-error" data-ac-error hidden>{signup.errorText} <a href={linkPhone}>{phone}</a></p>
+    </div>
+  </div>
+</section>

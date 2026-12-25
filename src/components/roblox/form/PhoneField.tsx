@@ -61,6 +61,8 @@ export default function PhoneField<TFieldValues extends FieldValues>({
               placeholder: "050 123 45 67",
               "aria-invalid": error ? true : undefined,
               className: error ? "has-error" : undefined,
+              autoComplete: "tel",
+              inputMode: "tel",
             }}
           />
         )}

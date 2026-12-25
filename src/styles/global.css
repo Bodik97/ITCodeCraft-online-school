@@ -116,3 +116,17 @@
 @import "./frontend/form.css";
 @import "./scratch/form.css";
 @import "./home/home.css";
+
+/* Страховка для prefers-reduced-motion (WCAG 2.3.3) на всіх сторінках:
+   анімації програються миттєво й один раз, плавний скрол вимкнено.
+   Теми можуть додатково вимикати конкретні ефекти у своїх файлах. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

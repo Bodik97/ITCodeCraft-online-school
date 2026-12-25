@@ -1,0 +1,19 @@
+---
+import content from "@/data/academy.json";
+const { outcomes } = content;
+const roman = ["I", "II", "III", "IV"];
+---
+
+<section id="outcomes" class="ac-sec">
+  <div class="ac-wrap">
+    <h2 class="ac-h2 ac-reveal">{outcomes.title}</h2>
+    <ul class="ac-grid ac-grid-4">
+      {outcomes.items.map((text, i) => (
+        <li class="ac-card ac-outcome ac-reveal">
+          <span class="ac-numeral" aria-hidden="true">{roman[i]}</span>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -14,10 +14,21 @@ interface Props {
   description: string;
   canonicalUrl?: string;
   runtimeData: RuntimeData;
+  /** Група сторінок для GA4 (content_group) */
+  pageGroup?: string;
+  /** Службові сторінки (оферта, політика) не індексуємо */
+  noindex?: boolean;
 }
 
-const { lang, title, description, runtimeData, canonicalUrl } =
-  Astro.props as Props;
+const {
+  lang,
+  title,
+  description,
+  runtimeData,
+  canonicalUrl,
+  pageGroup = "main",
+  noindex = false,
+} = Astro.props as Props;
 
 const site = Astro.site;
 if (!site) {
@@ -58,6 +69,8 @@ const organizationJsonLd = JSON.stringify({
     />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
 
     <meta property="og:type" content="website" />
@@ -75,7 +88,7 @@ const organizationJsonLd = JSON.stringify({
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageTw} />
 
-    <script is:inline type="application/ld+json" set:html={organizationJsonLd} />
+    {!noindex && <script is:inline type="application/ld+json" set:html={organizationJsonLd} />}
 
     <link rel="icon" href="/assets/home/favicon.svg" type="image/svg+xml" />
     <link
@@ -97,10 +110,13 @@ const organizationJsonLd = JSON.stringify({
     />
     <link rel="manifest" href="/assets/favicon/site.webmanifest" />
 
-    <Analytics pageGroup="main" adsSendTo={adsSendTo} />
+    <Analytics pageGroup={pageGroup} adsSendTo={adsSendTo} />
   </head>
   <body class="home-site min-h-screen">
     <AnalyticsNoscript />
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-[var(--h-accent)] focus:shadow-[var(--h-shadow-lift)]">
+      Перейти до головного контенту
+    </a>
     <slot />
 
     <script

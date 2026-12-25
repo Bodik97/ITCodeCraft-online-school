@@ -1,0 +1,19 @@
+---
+import content from "@/data/academy.json";
+const { price } = content;
+---
+
+<section id="price" class="ac-sec">
+  <div class="ac-wrap">
+    <div class="ac-price ac-reveal">
+      <div>
+        <h2 class="ac-eyebrow">{price.title}</h2>
+        <p class="ac-price-value">{price.value} <span>{price.unit}</span></p>
+        <p class="ac-price-note">{price.note}</p>
+      </div>
+      <ul>
+        {price.features.map((f) => <li><span class="ac-gold" aria-hidden="true">✦</span>{f}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>

@@ -39,7 +39,9 @@ const getCategoryItems = (catId: string) => {
     <div class="flex justify-center p-1 bg-slate-100 rounded-2xl max-w-xl mx-auto mb-10 reveal">
       {categories.map((cat, idx) => (
         <button
+          type="button"
           data-tab-target={cat.id}
+          aria-pressed={idx === 0 ? "true" : "false"}
           class={`tab-btn cursor-pointer flex-1 py-3 text-center text-xs md:text-sm font-bold rounded-xl transition-all duration-300 ${idx === 0 ? 'bg-white text-[#6366F1] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
         >
           {cat.name}
@@ -52,7 +54,8 @@ const getCategoryItems = (catId: string) => {
         {getCategoryItems(cat.id).map((faq) => (
           <div class="faq-item bg-white border border-slate-100 rounded-2xl overflow-hidden hover:border-[#6366F1]/30 hover:shadow-lg hover:shadow-[#6366F1]/5 transition-all duration-300">
             <button 
-              class="faq-trigger cursor-pointer w-full flex items-center justify-between p-5 md:p-6 text-left outline-hidden"
+              type="button"
+              class="faq-trigger cursor-pointer w-full flex items-center justify-between p-5 md:p-6 text-left rounded-2xl"
               aria-expanded="false"
             >
               <span class="text-sm md:text-base font-display font-bold text-[#0F172A] pr-6 group-hover:text-[#6366F1] transition-colors">
@@ -138,6 +141,7 @@ const getCategoryItems = (catId: string) => {
         tabs.forEach(t => t.classList.add('text-slate-500'));
         tab.classList.add('bg-white', 'text-[#6366F1]', 'shadow-sm');
         tab.classList.remove('text-slate-500');
+        tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
 
         // Відображення контенту
         contents.forEach(c => {
@@ -170,6 +174,7 @@ const getCategoryItems = (catId: string) => {
         if (activeContainer) {
           activeContainer.querySelectorAll('.faq-item').forEach(el => {
             el.classList.remove('is-open');
+            el.querySelector('.faq-trigger')?.setAttribute('aria-expanded', 'false');
             const c = el.querySelector('.faq-content') as HTMLElement;
             if (c) c.style.maxHeight = '0px';
           });
@@ -178,9 +183,11 @@ const getCategoryItems = (catId: string) => {
         // Керування станом поточного
         if (!isOpen) {
           item.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
           content.style.maxHeight = content.scrollHeight + 'px';
         } else {
           item.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
           content.style.maxHeight = '0px';
         }
       });

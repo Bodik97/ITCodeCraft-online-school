@@ -1,0 +1,26 @@
+---
+import content from "@/data/academy.json";
+import SliderNav from "./SliderNav.astro";
+const { ai } = content;
+---
+
+<section id="ai" class="ac-sec">
+  <div class="ac-wrap">
+    <div class="ac-head">
+      <div>
+        <p class="ac-eyebrow">{ai.eyebrow}</p>
+        <h2 class="ac-h2 ac-reveal">{ai.title}</h2>
+      </div>
+      <SliderNav prevLabel={ai.prevLabel} nextLabel={ai.nextLabel} class="ac-slider-nav--mobile" />
+    </div>
+    <div class="ac-slider ac-slider-3" role="region" aria-label={ai.sliderLabel} tabindex="0">
+      {ai.items.map((item) => (
+        <div class:list={["ac-card ac-pad", item.paper && "ac-paper"]}>
+          <p class="ac-tech">{item.tech}</p>
+          <h3 class="ac-magic-title">{item.title}</h3>
+          <p class="ac-text ac-muted">{item.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

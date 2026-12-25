@@ -1,9 +1,12 @@
+import { useId, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AgeSelectField from "./AgeSelectField";
 import PhoneField from "./PhoneField";
 import { leadSchema, type LeadFormValues } from "./schema";
 import { submitLead, type CrmParams } from "./submitLead";
+import { Honeypot, isBot } from "./Honeypot";
+import { dispatchFormSuccess } from "@/lib/formEvents";
 
 export type { CrmParams };
 
@@ -37,8 +40,18 @@ export default function LeadForm({ copy, crm }: Props) {
     defaultValues: emptyValues,
   });
 
+  // Форма рендериться двічі (секція + модалка) — id мають бути унікальними
+  const uid = useId();
+  const nameId = `${uid}-parentName`;
+  const honeypotRef = useRef<HTMLInputElement>(null);
+
   const onSubmit = handleSubmit(async (values) => {
     if (typeof values.childAge !== "number") return;
+    if (isBot(honeypotRef)) {
+      reset(emptyValues);
+      dispatchFormSuccess();
+      return;
+    }
 
     await submitLead({
       crm,
@@ -63,10 +76,11 @@ export default function LeadForm({ copy, crm }: Props) {
       data-form-id={crm.formId}
       noValidate
     >
+      <Honeypot inputRef={honeypotRef} />
       <div className="relative">
-        <label htmlFor="parentName">Ваше ім'я</label>
+        <label htmlFor={nameId}>Ваше ім'я</label>
         <input
-          id="parentName"
+          id={nameId}
           data-testid="input-parent-name"
           placeholder="Ваше ім'я"
           autoComplete="name"
@@ -79,7 +93,7 @@ export default function LeadForm({ copy, crm }: Props) {
         )}
       </div>
 
-      <PhoneField control={control} error={errors.phone} />
+      <PhoneField control={control} error={errors.phone} inputId={`${uid}-phone`} />
 
       <AgeSelectField control={control} error={errors.childAge} />
 

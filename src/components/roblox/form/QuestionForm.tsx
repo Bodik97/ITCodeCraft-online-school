@@ -1,8 +1,11 @@
+import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import PhoneField from "./PhoneField";
 import { questionSchema, type QuestionFormValues } from "./questionSchema";
 import { submitLead, type CrmParams } from "./submitLead";
+import { Honeypot, isBot } from "./Honeypot";
+import { dispatchFormSuccess } from "@/lib/formEvents";
 
 type FormCopy = {
   submitLabel: string;
@@ -26,7 +29,14 @@ export default function QuestionForm({ copy, crm }: Props) {
     defaultValues: { name: "", phone: "", question: "" },
   });
 
+  const honeypotRef = useRef<HTMLInputElement>(null);
+
   const onSubmit = handleSubmit(async (values) => {
+    if (isBot(honeypotRef)) {
+      reset();
+      dispatchFormSuccess();
+      return;
+    }
     await submitLead({
       crm,
       trackEvent: "form_submit_question",
@@ -49,6 +59,7 @@ export default function QuestionForm({ copy, crm }: Props) {
       data-form-id={crm.formId}
       noValidate
     >
+      <Honeypot inputRef={honeypotRef} />
       <div>
         <label htmlFor="questionName">Ім&apos;я</label>
         <input
