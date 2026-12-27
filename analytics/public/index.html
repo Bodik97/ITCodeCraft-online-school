@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="uk">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Аналітика · ITCodeCraft</title>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101522'/%3E%3Cpath d='M8 22V14M14 22V10M20 22v-6M26 22V8' stroke='%237887ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+		/>
+		<style>
+			:root {
+				--bg: #101522;
+				--surface: #1b2435;
+				--surface-2: #222d42;
+				--line: #2c3850;
+				--grid: #27324a;
+				--ink: #f2f4f8;
+				--soft: #c9d0de;
+				--muted: #9aa5ba;
+				--accent: #7887ff;
+				--accent-2: #93a0ff;
+				--teal: #35c9b5;
+				--warn: #f2b84b;
+				--bad: #ff7a7a;
+				font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--ink);
+				font-size: 14px;
+				line-height: 1.45;
+			}
+			header {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 12px 24px;
+				align-items: center;
+				justify-content: space-between;
+				padding: 20px clamp(16px, 3vw, 40px);
+				border-bottom: 1px solid var(--line);
+			}
+			h1 {
+				font-size: 20px;
+				margin: 0;
+				font-weight: 700;
+				letter-spacing: -0.01em;
+			}
+			h1 span {
+				color: var(--muted);
+				font-weight: 500;
+			}
+			.who {
+				color: var(--muted);
+				font-size: 13px;
+			}
+			main {
+				padding: 20px clamp(16px, 3vw, 40px) 48px;
+				display: grid;
+				gap: 20px;
+				max-width: 1440px;
+				margin: 0 auto;
+			}
+			.filters {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				align-items: center;
+			}
+			.seg {
+				display: inline-flex;
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				padding: 3px;
+			}
+			.seg button {
+				all: unset;
+				cursor: pointer;
+				padding: 8px 14px;
+				border-radius: 7px;
+				color: var(--soft);
+				font-weight: 500;
+				min-height: 20px;
+			}
+			.seg button[aria-pressed="true"] {
+				background: var(--accent);
+				color: #0b1020;
+				font-weight: 700;
+			}
+			.seg button:hover:not([aria-pressed="true"]) {
+				background: var(--surface-2);
+			}
+			.filters label {
+				display: inline-flex;
+				gap: 6px;
+				align-items: center;
+				color: var(--muted);
+			}
+			input[type="date"] {
+				background: var(--surface);
+				border: 1px solid var(--line);
+				color: var(--ink);
+				border-radius: 8px;
+				padding: 8px 10px;
+				font: inherit;
+			}
+			:focus-visible {
+				outline: 2px solid var(--accent-2);
+				outline-offset: 2px;
+			}
+			.banner {
+				border: 1px solid var(--line);
+				background: var(--surface);
+				border-radius: 12px;
+				padding: 12px 16px;
+				color: var(--soft);
+			}
+			.banner.warn {
+				border-color: #6b5a2c;
+				background: #2a2617;
+			}
+			.banner b {
+				color: var(--ink);
+			}
+			.kpis {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+				gap: 12px;
+			}
+			.kpi {
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				padding: 16px;
+			}
+			.kpi dt {
+				color: var(--muted);
+				font-size: 12px;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+			}
+			.kpi dd {
+				margin: 6px 0 0;
+				font-size: 28px;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				font-variant-numeric: tabular-nums;
+			}
+			.kpi small {
+				display: block;
+				color: var(--muted);
+				font-size: 12px;
+				margin-top: 2px;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+				gap: 16px;
+			}
+			.card {
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				padding: 16px 16px 12px;
+				min-width: 0;
+			}
+			.block {
+				display: grid;
+				gap: 16px;
+				min-width: 0;
+			}
+			.block + .block {
+				margin-top: 20px;
+			}
+			[hidden] {
+				display: none !important;
+			}
+			.block-head h2 {
+				font-size: 18px;
+				margin: 0;
+			}
+			.block-head p {
+				margin: 2px 0 0;
+				color: var(--muted);
+			}
+			.pick {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				align-items: center;
+				color: var(--muted);
+				margin-bottom: 12px;
+			}
+			select {
+				background: var(--surface-2);
+				border: 1px solid var(--line);
+				color: var(--ink);
+				border-radius: 8px;
+				padding: 8px 10px;
+				font: inherit;
+				min-height: 40px;
+			}
+			.card h3 {
+				font-size: 15px;
+				margin: 0 0 2px;
+				font-weight: 650;
+			}
+			.card p.sub {
+				margin: 0 0 12px;
+				color: var(--muted);
+				font-size: 12.5px;
+			}
+			.chart {
+				position: relative;
+			}
+			.chart svg {
+				display: block;
+				width: 100%;
+				height: auto;
+				overflow: visible;
+			}
+			.axis text {
+				fill: var(--muted);
+				font-size: 11px;
+			}
+			.gridline {
+				stroke: var(--grid);
+				stroke-width: 1;
+			}
+			.tip {
+				position: absolute;
+				pointer-events: none;
+				background: #0b1020;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				padding: 8px 10px;
+				font-size: 12px;
+				white-space: nowrap;
+				opacity: 0;
+				transform: translate(-50%, -110%);
+				transition: opacity 0.1s;
+			}
+			.tip strong {
+				font-size: 14px;
+				display: block;
+			}
+			.tip span {
+				color: var(--muted);
+			}
+			.bars {
+				display: grid;
+				gap: 6px;
+			}
+			.bar {
+				display: grid;
+				grid-template-columns: minmax(90px, 38%) 1fr auto;
+				gap: 10px;
+				align-items: center;
+				padding: 3px 4px;
+				border-radius: 6px;
+			}
+			.bar:hover,
+			.bar:focus-visible {
+				background: var(--surface-2);
+			}
+			.bar .name {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				color: var(--soft);
+			}
+			.bar .track {
+				height: 12px;
+				position: relative;
+			}
+			.bar .fill {
+				position: absolute;
+				inset: 0 auto 0 0;
+				background: var(--accent);
+				border-radius: 0 4px 4px 0;
+				min-width: 2px;
+			}
+			.bar .val {
+				font-variant-numeric: tabular-nums;
+				font-weight: 600;
+				min-width: 3ch;
+				text-align: right;
+			}
+			.bar .extra {
+				color: var(--muted);
+				font-weight: 400;
+				margin-left: 6px;
+				font-size: 12px;
+			}
+			.funnel .bar {
+				grid-template-columns: minmax(110px, 30%) 1fr auto;
+			}
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				font-variant-numeric: tabular-nums;
+			}
+			th,
+			td {
+				padding: 8px 10px;
+				text-align: right;
+				border-bottom: 1px solid var(--line);
+				white-space: nowrap;
+			}
+			th:first-child,
+			td:first-child {
+				text-align: left;
+				white-space: normal;
+			}
+			th {
+				color: var(--muted);
+				font-weight: 600;
+				font-size: 12px;
+			}
+			.table-wrap {
+				overflow-x: auto;
+			}
+			details.table summary {
+				cursor: pointer;
+				color: var(--muted);
+				font-size: 12.5px;
+				margin-top: 8px;
+				padding: 6px 0;
+			}
+			.empty {
+				color: var(--muted);
+				padding: 16px 0;
+			}
+			.loading main {
+				opacity: 0.55;
+				transition: opacity 0.2s;
+			}
+			.muted {
+				color: var(--muted);
+			}
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					transition: none !important;
+				}
+			}
+			@media (max-width: 560px) {
+				.kpis {
+					grid-template-columns: 1fr 1fr;
+				}
+				.kpi dd {
+					font-size: 22px;
+				}
+				.bar,
+				.funnel .bar {
+					grid-template-columns: 1fr auto;
+					gap: 2px 10px;
+				}
+				.bar .name {
+					white-space: normal;
+				}
+				.bar .track {
+					grid-row: 2;
+					grid-column: 1 / -1;
+				}
+				.seg button {
+					padding: 10px 12px;
+				}
+			}
+		</style>
+	</head>
+	<body class="loading">
+		<header>
+			<h1>ITCodeCraft <span>· аналітика</span></h1>
+			<div class="who" id="who"></div>
+		</header>
+		<main>
+			<div class="filters" role="group" aria-label="Період">
+				<div class="seg" id="presets">
+					<button type="button" data-days="7" aria-pressed="false">7 днів</button>
+					<button type="button" data-days="30" aria-pressed="true">30 днів</button>
+					<button type="button" data-days="90" aria-pressed="false">90 днів</button>
+				</div>
+				<label>з <input type="date" id="from" /></label>
+				<label>по <input type="date" id="to" /></label>
+			</div>
+
+			<div id="banners"></div>
+
+			<section class="block" id="site" aria-labelledby="site-h">
+				<div class="block-head">
+					<h2 id="site-h">Дані з сайту</h2>
+					<p class="sub" id="since"></p>
+				</div>
+				<dl class="kpis" id="s-kpis"></dl>
+				<div class="grid">
+					<section class="card">
+						<h3>Візити</h3>
+						<p class="sub">За день</p>
+						<div id="s-visits" class="chart"></div>
+					</section>
+					<section class="card">
+						<h3>Заявки</h3>
+						<p class="sub">Надіслані форми за день</p>
+						<div id="s-leads" class="chart"></div>
+					</section>
+				</div>
+				<div class="grid">
+					<section class="card">
+						<h3>Шлях до заявки</h3>
+						<p class="sub">Скільки візитів дійшло до кожного кроку; поруч частка всіх візитів</p>
+						<div id="s-funnel" class="funnel"></div>
+					</section>
+					<section class="card">
+						<h3>Джерела</h3>
+						<p class="sub">Візити; поруч частка тих, хто залишив заявку</p>
+						<div id="s-sources"></div>
+					</section>
+				</div>
+				<div class="grid">
+					<section class="card">
+						<h3>Сторінки</h3>
+						<p class="sub">Візити, у яких відкривали сторінку; поруч частка заявок з неї</p>
+						<div id="s-pages"></div>
+					</section>
+					<section class="card">
+						<h3>Заявки за курсом</h3>
+						<p class="sub">Курс, вказаний у формі</p>
+						<div id="s-courses"></div>
+					</section>
+				</div>
+				<div class="grid">
+					<section class="card">
+						<h3>Помилки у формі</h3>
+						<p class="sub">У скількох візитах поле не пройшло перевірку</p>
+						<div id="s-errors"></div>
+					</section>
+					<section class="card">
+						<h3>Пристрої</h3>
+						<p class="sub">Візити; поруч частка тих, хто залишив заявку</p>
+						<div id="s-devices"></div>
+					</section>
+				</div>
+				<div class="grid">
+					<section class="card">
+						<h3>До якої секції догортали</h3>
+						<p class="sub">Частка візитів сторінки, у яких секцію побачили</p>
+						<label class="pick" id="s-path-wrap"
+							>Сторінка
+							<select id="s-path"></select
+						></label>
+						<div id="s-sections"></div>
+					</section>
+					<section class="card">
+						<h3>Кнопки</h3>
+						<p class="sub">Найчастіші натискання: сторінка · кнопка</p>
+						<div id="s-buttons"></div>
+					</section>
+				</div>
+				<section class="card">
+					<h3>Рекламні кампанії</h3>
+					<p class="sub">Візити з міткою utm_campaign; поруч частка заявок</p>
+					<div id="s-campaigns"></div>
+				</section>
+			</section>
+
+			<section class="block" id="google" aria-labelledby="google-h">
+				<div class="block-head">
+					<h2 id="google-h">Дані з Google</h2>
+					<p class="sub">GA4 і таблиця заявок: історія, оплати та витрати на рекламу</p>
+				</div>
+				<div id="g-off" class="banner" hidden></div>
+				<div id="g-on" class="block">
+					<dl class="kpis" id="kpis"></dl>
+
+					<div class="grid">
+						<section class="card">
+							<h3>Відвідування сайту</h3>
+							<p class="sub">Сесії за день, GA4</p>
+							<div class="chart" id="c-sessions"></div>
+						</section>
+						<section class="card">
+							<h3>Заявки</h3>
+							<p class="sub">Заявок за день, Google Таблиця</p>
+							<div class="chart" id="c-leads"></div>
+						</section>
+					</div>
+
+					<div class="grid">
+						<section class="card">
+							<h3>Заявки за джерелом</h3>
+							<p class="sub">Остання не-пряма точка входу; поруч — ціна заявки (CPL)</p>
+							<div id="b-source"></div>
+						</section>
+						<section class="card">
+							<h3>Воронка</h3>
+							<p class="sub">Від заявки до оплати, за статусом у таблиці</p>
+							<div id="b-funnel" class="funnel"></div>
+						</section>
+					</div>
+
+					<div class="grid">
+						<section class="card">
+							<h3>Заявки за курсом</h3>
+							<p class="sub">Поруч — частка оплат</p>
+							<div id="b-course"></div>
+						</section>
+						<section class="card">
+							<h3>Сторінки входу</h3>
+							<p class="sub">Сесії GA4; поруч — конверсія в ключову подію</p>
+							<div id="b-pages"></div>
+						</section>
+					</div>
+
+					<div class="grid">
+						<section class="card">
+							<h3>Пристрої</h3>
+							<p class="sub">Сесії; поруч — конверсія</p>
+							<div id="b-devices"></div>
+						</section>
+						<section class="card">
+							<h3>Канали трафіку</h3>
+							<p class="sub">Сесії GA4 за джерелом / каналом</p>
+							<div id="b-channels"></div>
+						</section>
+					</div>
+
+					<section class="card">
+						<h3>Кампанії</h3>
+						<p class="sub">Заявки, витрати й окупність за UTM-кампанією</p>
+						<div class="table-wrap" id="t-campaigns"></div>
+					</section>
+
+					<section class="card">
+						<h3>Якість даних</h3>
+						<p class="sub">Що варто доналаштувати, щоб цифри були точними</p>
+						<div id="quality"></div>
+					</section>
+				</div>
+			</section>
+		</main>
+
+		<script>
+			"use strict";
+			const $ = (s) => document.querySelector(s);
+			const el = (tag, props = {}, ...kids) => {
+				const n = document.createElement(tag);
+				for (const [k, v] of Object.entries(props)) {
+					if (k === "class") n.className = v;
+					else if (k === "text") n.textContent = v;
+					else if (k === "style") n.style.cssText = v;
+					else n.setAttribute(k, v);
+				}
+				for (const c of kids) if (c != null) n.append(c);
+				return n;
+			};
+			const fmt = new Intl.NumberFormat("uk-UA");
+			const money = (v) => (v > 0 ? `${fmt.format(Math.round(v))} грн` : "—");
+			const pct = (v) =>
+				Number.isFinite(v) && v > 0 ? `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%` : "—";
+			const div = (a, b) => (b ? a / b : 0);
+			const iso = (d) => d.toISOString().slice(0, 10);
+			const human = (s) =>
+				new Date(s + "T00:00:00Z").toLocaleDateString("uk-UA", {
+					day: "numeric",
+					month: "short",
+					timeZone: "UTC",
+				});
+
+			/* ---------- лінійний графік (одна серія, одна вісь) ---------- */
+			function lineChart(host, rows, key, label) {
+				host.replaceChildren();
+				if (!rows.length) {
+					host.append(el("div", { class: "empty", text: "Немає даних за період" }));
+					return;
+				}
+				const W = Math.max(300, Math.round(host.clientWidth || 560)),
+					H = 220,
+					m = { t: 12, r: 12, b: 26, l: 40 };
+				const max = Math.max(1, ...rows.map((r) => r[key]));
+				const raw = max / 4;
+				const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+				const tick = Math.max(
+					1,
+					[1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw),
+				);
+				const top = tick * 4;
+				const x = (i) =>
+					m.l +
+					(rows.length === 1 ? (W - m.l - m.r) / 2 : (i * (W - m.l - m.r)) / (rows.length - 1));
+				const y = (v) => m.t + (1 - v / top) * (H - m.t - m.b);
+				const ns = "http://www.w3.org/2000/svg";
+				const s = (tag, attrs) => {
+					const n = document.createElementNS(ns, tag);
+					for (const k in attrs) n.setAttribute(k, attrs[k]);
+					return n;
+				};
+				const svg = s("svg", {
+					viewBox: `0 0 ${W} ${H}`,
+					role: "img",
+					"aria-label": `${label}: графік за днями`,
+				});
+				const axis = s("g", { class: "axis" });
+				for (let i = 0; i <= 4; i++) {
+					const v = (top / 4) * i;
+					axis.append(s("line", { class: "gridline", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
+					const t = s("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" });
+					t.textContent = fmt.format(Math.round(v));
+					axis.append(t);
+				}
+				const ticks = Math.min(W < 420 ? 4 : 6, rows.length);
+				for (let k = 0; k < ticks; k++) {
+					const i = Math.round((k * (rows.length - 1)) / Math.max(1, ticks - 1));
+					const t = s("text", { x: x(i), y: H - 6, "text-anchor": "middle" });
+					t.textContent = human(rows[i].date);
+					axis.append(t);
+				}
+				svg.append(axis);
+				const d = rows
+					.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[key]).toFixed(1)}`)
+					.join("");
+				svg.append(
+					s("path", {
+						d: `${d}L${x(rows.length - 1)},${y(0)}L${x(0)},${y(0)}Z`,
+						fill: "rgba(120,135,255,.12)",
+					}),
+				);
+				svg.append(
+					s("path", {
+						d,
+						fill: "none",
+						stroke: "var(--accent)",
+						"stroke-width": 2,
+						"stroke-linejoin": "round",
+						"stroke-linecap": "round",
+					}),
+				);
+				if (rows.length === 1)
+					svg.append(s("circle", { cx: x(0), cy: y(rows[0][key]), r: 5, fill: "var(--accent)" }));
+				const hair = s("line", {
+					y1: m.t,
+					y2: H - m.b,
+					stroke: "var(--muted)",
+					"stroke-width": 1,
+					opacity: 0,
+				});
+				const dot = s("circle", {
+					r: 4.5,
+					fill: "var(--accent)",
+					stroke: "var(--surface)",
+					"stroke-width": 2,
+					opacity: 0,
+				});
+				svg.append(hair, dot);
+				const hit = s("rect", {
+					x: m.l,
+					y: m.t,
+					width: W - m.l - m.r,
+					height: H - m.t - m.b,
+					fill: "transparent",
+					tabindex: 0,
+				});
+				svg.append(hit);
+				const tip = el("div", { class: "tip", role: "status" });
+				let idx = rows.length - 1;
+				const show = (i) => {
+					idx = Math.max(0, Math.min(rows.length - 1, i));
+					const r = rows[idx];
+					hair.setAttribute("x1", x(idx));
+					hair.setAttribute("x2", x(idx));
+					hair.setAttribute("opacity", 1);
+					dot.setAttribute("cx", x(idx));
+					dot.setAttribute("cy", y(r[key]));
+					dot.setAttribute("opacity", 1);
+					tip.replaceChildren(
+						el("strong", { text: fmt.format(r[key]) }),
+						el("span", { text: `${label} · ${human(r.date)}` }),
+					);
+					const box = svg.getBoundingClientRect();
+					tip.style.left = `${(x(idx) / W) * box.width}px`;
+					tip.style.top = `${(y(r[key]) / H) * box.height}px`;
+					tip.style.opacity = 1;
+				};
+				const hide = () => {
+					hair.setAttribute("opacity", 0);
+					dot.setAttribute("opacity", 0);
+					tip.style.opacity = 0;
+				};
+				hit.addEventListener("pointermove", (e) => {
+					const b = svg.getBoundingClientRect();
+					const px = ((e.clientX - b.left) / b.width) * W;
+					show(Math.round(((px - m.l) / (W - m.l - m.r)) * (rows.length - 1)));
+				});
+				hit.addEventListener("pointerleave", hide);
+				hit.addEventListener("focus", () => show(idx));
+				hit.addEventListener("blur", hide);
+				hit.addEventListener("keydown", (e) => {
+					if (e.key === "ArrowLeft") {
+						show(idx - 1);
+						e.preventDefault();
+					}
+					if (e.key === "ArrowRight") {
+						show(idx + 1);
+						e.preventDefault();
+					}
+				});
+				const total = rows.reduce((a, r) => a + r[key], 0);
+				const table = el(
+					"details",
+					{ class: "table" },
+					el("summary", { text: `Таблиця · усього ${fmt.format(total)}` }),
+				);
+				const t = el(
+					"table",
+					{},
+					el("thead", {}, el("tr", {}, el("th", { text: "Дата" }), el("th", { text: label }))),
+				);
+				const tb = el("tbody");
+				rows.forEach((r) =>
+					tb.append(
+						el("tr", {}, el("td", { text: human(r.date) }), el("td", { text: fmt.format(r[key]) })),
+					),
+				);
+				t.append(tb);
+				table.append(el("div", { class: "table-wrap" }, t));
+				host.append(svg, tip, table);
+			}
+
+			/* ---------- горизонтальні смуги ---------- */
+			function bars(host, items, { value, extra, limit = 8, empty = "Немає даних за період" }) {
+				host.replaceChildren();
+				const list = items.filter((i) => value(i) > 0);
+				if (!list.length) {
+					host.append(el("div", { class: "empty", text: empty }));
+					return;
+				}
+				let shown = list.slice(0, limit);
+				if (list.length > limit) {
+					const rest = list.slice(limit);
+					shown = [
+						...shown,
+						{ key: `Інші (${rest.length})`, __v: rest.reduce((a, i) => a + value(i), 0) },
+					];
+				}
+				const v = (i) => (i.__v != null ? i.__v : value(i));
+				const max = Math.max(...shown.map(v));
+				const wrap = el("div", { class: "bars", role: "list" });
+				for (const i of shown) {
+					const ex = i.__v != null ? "" : extra ? extra(i) : "";
+					const row = el(
+						"div",
+						{
+							class: "bar",
+							role: "listitem",
+							tabindex: 0,
+							title: `${i.key}: ${fmt.format(v(i))}${ex ? " · " + ex : ""}`,
+						},
+						el("span", { class: "name", text: i.key }),
+						el(
+							"span",
+							{ class: "track" },
+							el("span", { class: "fill", style: `width:${(v(i) / max) * 100}%` }),
+						),
+						el(
+							"span",
+							{ class: "val", text: fmt.format(v(i)) },
+							ex ? el("span", { class: "extra", text: ex }) : null,
+						),
+					);
+					wrap.append(row);
+				}
+				host.append(wrap);
+			}
+
+			function table(host, cols, rows, emptyText) {
+				host.replaceChildren();
+				if (!rows.length) {
+					host.append(el("div", { class: "empty", text: emptyText }));
+					return;
+				}
+				const t = el(
+					"table",
+					{},
+					el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", { scope: "col", text: c[0] })))),
+				);
+				const tb = el("tbody");
+				rows.forEach((r) =>
+					tb.append(el("tr", {}, ...cols.map((c) => el("td", { text: c[1](r) })))),
+				);
+				t.append(tb);
+				host.append(t);
+			}
+
+			/* ---------- рендер ---------- */
+			function render(d) {
+				$("#who").textContent = d.user ? `Ви ввійшли як ${d.user}` : "";
+				const banners = $("#banners");
+				banners.replaceChildren();
+				if (d.demo)
+					banners.append(
+						el(
+							"div",
+							{ class: "banner warn" },
+							el("b", { text: "Демо-дані. " }),
+							document.createTextNode(
+								"Локальний перегляд: цифри вигадані, доки в локальній базі немає подій.",
+							),
+						),
+					);
+				if (d.errors && d.errors.length) {
+					const names = {
+						site: "події сайту",
+						ga4: "GA4",
+						sheet_leads: "аркуш заявок",
+						sheet_spend: "аркуш витрат",
+					};
+					banners.append(
+						el(
+							"div",
+							{ class: "banner warn" },
+							el("b", { text: "Частина даних недоступна: " }),
+							document.createTextNode(
+								d.errors.map((e) => names[e] || e).join(", ") +
+									". Спробуйте оновити сторінку; якщо не допоможе, перевірте доступи.",
+							),
+						),
+					);
+				}
+
+				renderSite(d);
+				const googleOn = Boolean(d.leads && d.traffic);
+				$("#g-on").hidden = !googleOn;
+				$("#g-off").hidden = googleOn;
+				if (!googleOn) {
+					$("#g-off").textContent =
+						"Google ще не підключено, це необов'язково: дані з сайту працюють і без нього. " +
+						`Щоб бачити історію GA4, оплати й витрати, додайте: ${(d.missing || []).join(", ")}.`;
+					return;
+				}
+
+				const L = d.leads.total;
+				const sessions = d.traffic.daily.reduce((a, r) => a + r.sessions, 0);
+				const kpis = [
+					["Відвідування", fmt.format(sessions), "сесій за період"],
+					["Заявки", fmt.format(L.leads), `конверсія сайту ${pct(div(L.leads, sessions))}`],
+					["Ціна заявки", money(div(L.spend, L.leads)), `витрати ${money(L.spend)}`],
+					["Пробні уроки", fmt.format(L.trials), `${pct(div(L.trials, L.leads))} заявок`],
+					["Оплати", fmt.format(L.paid), `${pct(div(L.paid, L.leads))} заявок`],
+					["Ціна учня", money(div(L.spend, L.paid)), "витрати / оплати"],
+					[
+						"Дохід",
+						money(L.revenue),
+						`окупність ${L.spend ? (L.revenue / L.spend).toFixed(1) + "×" : "—"}`,
+					],
+				];
+				$("#kpis").replaceChildren(
+					...kpis.map(([t, v, s]) =>
+						el(
+							"div",
+							{ class: "kpi" },
+							el("dt", { text: t }),
+							el("dd", { text: v }),
+							el("small", { text: s }),
+						),
+					),
+				);
+
+				lineChart($("#c-sessions"), d.traffic.daily, "sessions", "Сесії");
+				lineChart($("#c-leads"), fillDays(d.leads.byDate, d.from, d.to), "leads", "Заявки");
+
+				bars($("#b-source"), d.leads.bySource, {
+					value: (i) => i.leads,
+					extra: (i) => (i.spend ? `CPL ${money(div(i.spend, i.leads))}` : ""),
+				});
+				bars(
+					$("#b-funnel"),
+					[
+						{ key: "Заявки", n: L.leads },
+						{ key: "Додзвонилися", n: L.contacted },
+						{ key: "Пробний урок", n: L.trials },
+						{ key: "Оплата", n: L.paid },
+					],
+					{
+						value: (i) => i.n,
+						extra: (i) => (i.key === "Заявки" ? "" : pct(div(i.n, L.leads))),
+						empty: "Ще немає заявок за період",
+					},
+				);
+				bars($("#b-course"), d.leads.byCourse, {
+					value: (i) => i.leads,
+					extra: (i) => (i.paid ? `оплат ${pct(div(i.paid, i.leads))}` : ""),
+				});
+				bars($("#b-pages"), d.traffic.pages, {
+					value: (i) => i.sessions,
+					extra: (i) => `CR ${pct(div(i.keyEvents, i.sessions))}`,
+				});
+				const devName = { mobile: "Мобільні", desktop: "Комп'ютери", tablet: "Планшети" };
+				bars(
+					$("#b-devices"),
+					d.traffic.devices.map((i) => ({ ...i, key: devName[i.key] || i.key })),
+					{ value: (i) => i.sessions, extra: (i) => `CR ${pct(div(i.keyEvents, i.sessions))}` },
+				);
+				bars($("#b-channels"), d.traffic.channels, { value: (i) => i.sessions, limit: 10 });
+
+				table(
+					$("#t-campaigns"),
+					[
+						["Кампанія", (r) => r.key],
+						["Заявки", (r) => fmt.format(r.leads)],
+						["Витрати", (r) => money(r.spend)],
+						["CPL", (r) => money(div(r.spend, r.leads))],
+						["Оплати", (r) => fmt.format(r.paid)],
+						["Ціна учня", (r) => money(div(r.spend, r.paid))],
+						["Дохід", (r) => money(r.revenue)],
+						[
+							"Окупність",
+							(r) => (r.spend && r.revenue ? (r.revenue / r.spend).toFixed(1) + "×" : "—"),
+						],
+					],
+					d.leads.byCampaign,
+					"Заявок з UTM-кампанією за період немає",
+				);
+
+				const q = d.leads.quality;
+				const items = [
+					[
+						q.withSourceShare >= 0.8,
+						`Джерело відоме у ${pct(q.withSourceShare) === "—" ? "0%" : pct(q.withSourceShare)} заявок`,
+						"Старі заявки без колонок Source/Medium — це нормально; нові мають мати джерело.",
+					],
+					[
+						q.hasStatus,
+						q.hasStatus ? "Статуси заявок заповнюються" : "Немає колонки «Статус»",
+						"Без статусу (Додзвонилися / Пробний урок / Оплата) не порахувати воронку й ціну учня.",
+					],
+					[
+						q.hasSpend,
+						q.hasSpend ? "Аркуш «Витрати» підключено" : "Немає аркуша «Витрати»",
+						"Колонки: Дата, Source, Medium, Campaign, Сума — щоденно або щотижня.",
+					],
+					[
+						q.undated === 0,
+						q.undated ? `${q.undated} рядків без дати` : "Усі рядки мають дату",
+						"Рядки без дати не потрапляють у звіт.",
+					],
+				];
+				$("#quality").replaceChildren(
+					el(
+						"ul",
+						{ style: "margin:0;padding-left:0;list-style:none;display:grid;gap:10px" },
+						...items.map(([ok, title, hint]) =>
+							el(
+								"li",
+								{ style: "display:grid;grid-template-columns:22px 1fr;gap:8px" },
+								el("span", {
+									"aria-label": ok ? "гаразд" : "увага",
+									style: `color:var(${ok ? "--teal" : "--warn"});font-weight:700`,
+									text: ok ? "✓" : "!",
+								}),
+								el(
+									"span",
+									{},
+									el("b", { text: title }),
+									el("br"),
+									el("span", { class: "muted", text: hint }),
+								),
+							),
+						),
+					),
+				);
+			}
+
+			const kpi = ([t, v, sub]) =>
+				el(
+					"div",
+					{ class: "kpi" },
+					el("dt", { text: t }),
+					el("dd", { text: v }),
+					el("small", { text: sub }),
+				);
+			const DEVICES = { mobile: "Телефони", desktop: "Комп'ютери", tablet: "Планшети" };
+			const FIELDS = {
+				name: "Ім'я",
+				phone: "Телефон",
+				email: "Email",
+				childAge: "Вік дитини",
+				child_age: "Вік дитини",
+				question: "Запитання",
+			};
+
+			const SECTIONS = {
+				hero: "Перший екран",
+				top: "Перший екран",
+				courses: "Курси",
+				course: "Про курс",
+				works: "Роботи учнів",
+				trial: "Пробний урок",
+				why: "Чому ми",
+				showcase: "Приклади",
+				reviews: "Відгуки",
+				testimonials: "Відгуки",
+				parents: "Для батьків",
+				faq: "Питання",
+				register: "Форма запису",
+				cta: "Форма запису",
+				signup: "Форма запису",
+				how: "Як проходить",
+				program: "Програма",
+				price: "Ціна",
+				teachers: "Викладачі",
+				projects: "Проєкти",
+				ai: "Про AI",
+				skills: "Навички",
+				results: "Результати",
+				quiz: "Тест",
+				playground: "Спробувати",
+				creations: "Що створюють",
+				games: "Ігри учнів",
+				benefits: "Переваги",
+			};
+
+			function renderSite(d) {
+				const S = d.site;
+				$("#site").hidden = !S;
+				if (!S) return;
+				$("#since").textContent = S.since
+					? `Власний збір, без Google. Дані збираються з ${human(S.since)} · Візит — одна вкладка браузера, до 30 хвилин без дій.`
+					: "Збір ще не почався: перші цифри з'являться після першого візиту на сайт.";
+				const T = S.total;
+				$("#s-kpis").replaceChildren(
+					...[
+						["Візити", fmt.format(T.visits), `${fmt.format(T.views)} переглядів сторінок`],
+						["Заявки", fmt.format(T.leads), `${pct(div(T.leadVisits, T.visits))} візитів`],
+						[
+							"Почали форму",
+							fmt.format(T.formStarts),
+							`${pct(div(T.formStarts, T.visits))} візитів`,
+						],
+						[
+							"Кинули форму",
+							fmt.format(Math.max(0, T.formStarts - T.leadVisits)),
+							"почали, але не надіслали",
+						],
+						["Збої відправки", fmt.format(T.failed), "заявка не збереглася в таблиці"],
+					].map(kpi),
+				);
+				const from = S.since && S.since > d.from ? S.since : d.from;
+				const days = S.since && from <= d.to ? fillDays(S.daily, from, d.to) : [];
+				lineChart($("#s-visits"), days, "visits", "Візити");
+				lineChart($("#s-leads"), days, "leads", "Заявки");
+				bars(
+					$("#s-funnel"),
+					[
+						{ key: "Візит", n: T.visits },
+						{ key: "Побачили форму", n: T.formViews },
+						{ key: "Почали заповнювати", n: T.formStarts },
+						{ key: "Надіслали заявку", n: T.leadVisits },
+					],
+					{ value: (i) => i.n, extra: (i) => (i.key === "Візит" ? "" : pct(div(i.n, T.visits))) },
+				);
+				const split = { value: (i) => i.visits, extra: (i) => pct(div(i.leads, i.visits)) };
+				const n = { value: (i) => i.n };
+				bars($("#s-sources"), S.sources, split);
+				bars($("#s-pages"), S.pages, split);
+				bars($("#s-campaigns"), S.campaigns, {
+					...split,
+					empty: "Візитів з міткою utm_campaign за період немає",
+				});
+				bars(
+					$("#s-devices"),
+					S.devices.map((i) => ({ ...i, key: DEVICES[i.key] || "Невідомо" })),
+					split,
+				);
+				bars($("#s-courses"), S.courses, { ...n, empty: "Ще немає заявок за період" });
+				bars($("#s-buttons"), S.buttons, { ...n, limit: 10 });
+				bars(
+					$("#s-errors"),
+					S.formErrors.map((i) => ({ ...i, key: FIELDS[i.key] || i.key })),
+					{ ...n, empty: "Помилок за період немає" },
+				);
+				const paths = [...new Set(S.sections.map((r) => r.path))];
+				const pick = $("#s-path");
+				const chosen = paths.includes(pick.value) ? pick.value : paths[0];
+				$("#s-path-wrap").hidden = !paths.length;
+				pick.replaceChildren(...paths.map((p) => el("option", { value: p, text: p })));
+				if (chosen) pick.value = chosen;
+				const draw = () =>
+					bars(
+						$("#s-sections"),
+						S.sections
+							.filter((r) => r.path === pick.value)
+							.map((r) => ({ ...r, key: SECTIONS[r.key] || r.key })),
+						{ value: (i) => i.visits, extra: (i) => pct(i.share), limit: 20 },
+					);
+				pick.onchange = draw;
+				draw();
+			}
+
+			function fillDays(rows, from, to) {
+				const map = new Map(rows.map((r) => [r.date, r]));
+				const out = [];
+				for (
+					let d = new Date(from + "T00:00:00Z");
+					d <= new Date(to + "T00:00:00Z");
+					d.setUTCDate(d.getUTCDate() + 1)
+				) {
+					const k = iso(d);
+					out.push(map.get(k) || { date: k, leads: 0, visits: 0 });
+				}
+				return out;
+			}
+
+			/* ---------- завантаження ---------- */
+			let ctrl;
+			async function load() {
+				const from = $("#from").value,
+					to = $("#to").value;
+				ctrl?.abort();
+				ctrl = new AbortController();
+				document.body.classList.add("loading");
+				try {
+					const res = await fetch(`/api/summary?from=${from}&to=${to}`, {
+						signal: ctrl.signal,
+						credentials: "same-origin",
+					});
+					const data = await res.json().catch(() => ({}));
+					if (!res.ok) return showError(res.status, data);
+					render(data);
+				} catch (e) {
+					if (e.name !== "AbortError") showError(0, {});
+				} finally {
+					document.body.classList.remove("loading");
+				}
+			}
+			function showError(status, data) {
+				const msg =
+					status === 401
+						? "Сесія завершилась. Оновіть сторінку, щоб увійти знову."
+						: data.error === "access_not_configured"
+							? "Захист входу (Cloudflare Access) не налаштований — дані закриті."
+							: "Не вдалося завантажити дані. Спробуйте ще раз за хвилину.";
+				$("#banners").replaceChildren(
+					el("div", { class: "banner warn", role: "alert", text: msg }),
+				);
+			}
+			function setPreset(days) {
+				const to = new Date();
+				const from = new Date(to.getTime() - (days - 1) * 86400000);
+				$("#from").value = iso(from);
+				$("#to").value = iso(to);
+				document
+					.querySelectorAll("#presets button")
+					.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.days) === days)));
+				load();
+			}
+			document
+				.querySelectorAll("#presets button")
+				.forEach((b) => b.addEventListener("click", () => setPreset(Number(b.dataset.days))));
+			["#from", "#to"].forEach((s) =>
+				$(s).addEventListener("change", () => {
+					document
+						.querySelectorAll("#presets button")
+						.forEach((b) => b.setAttribute("aria-pressed", "false"));
+					if ($("#from").value && $("#to").value) load();
+				}),
+			);
+			setPreset(30);
+		</script>
+	</body>
+</html>

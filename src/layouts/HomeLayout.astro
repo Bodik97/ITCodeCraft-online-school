@@ -3,6 +3,7 @@ import "@/styles/global.css";
 import data from "@/data/main.json";
 import Analytics from "@/components/shared/Analytics.astro";
 import AnalyticsNoscript from "@/components/shared/AnalyticsNoscript.astro";
+import Preloader from "@/components/shared/Preloader.astro";
 type RuntimeData = {
   openMenuLabel: string;
   closeMenuLabel: string;
@@ -114,6 +115,7 @@ const organizationJsonLd = JSON.stringify({
   </head>
   <body class="home-site min-h-screen">
     <AnalyticsNoscript />
+    <Preloader />
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-[var(--h-accent)] focus:shadow-[var(--h-shadow-lift)]">
       Перейти до головного контенту
     </a>

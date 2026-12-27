@@ -16,15 +16,15 @@ const anchorBase = Astro.url.pathname === "/" ? "" : "/";
         <small>IT SCHOOL · ONLINE</small>
       </a>
       <p class="max-w-[380px] text-[15px] leading-relaxed text-[var(--h-muted)]">{f.aboutText}</p>
-      <div class="flex gap-2">
-        {
-          f.socialLinks.map((link) => (
+      {f.showSocialLinks && (
+        <div class="flex gap-2">
+          {f.socialLinks.map((link) => (
             <a href={link.url} target="_blank" rel="noopener noreferrer" class="h-icon-btn" aria-label={link.label}>
               <Icon name={link.label.toLowerCase()} class="size-5" />
             </a>
-          ))
-        }
-      </div>
+          ))}
+        </div>
+      )}
     </div>
 
     <nav class="flex flex-col gap-1" aria-label={f.navigationTitle}>

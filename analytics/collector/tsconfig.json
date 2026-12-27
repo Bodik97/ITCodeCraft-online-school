@@ -1,0 +1,13 @@
+{
+	"extends": "../tsconfig.json",
+	"exclude": [],
+	"include": [
+		"src",
+		"test",
+		"cloudflare.config.ts",
+		"../database.ts",
+		"vite.config.ts",
+		"vitest.config.ts",
+		".cloudflare/types"
+	]
+}

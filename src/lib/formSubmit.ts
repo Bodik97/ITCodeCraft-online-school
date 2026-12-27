@@ -1,4 +1,10 @@
-/** Поля таблиці лідів (порядок колонок у Google Sheet). */
+import { track } from "./track";
+import { getLeadAttribution, type LeadAttribution } from "./attribution";
+
+/**
+ * Поля таблиці лідів (порядок колонок у Google Sheet).
+ * Джерело заявки (LeadAttribution) іде в кінці — після всіх старих колонок.
+ */
 export type GoogleSheetLeadPayload = {
   /** Обраний курс */
   Course: string;
@@ -16,7 +22,7 @@ export type GoogleSheetLeadPayload = {
   SiteURL: string;
   /** Запитання з FAQ-форми (опціонально) */
   question?: string;
-};
+} & LeadAttribution;
 
 export function buildGoogleSheetLeadPayload(input: {
   course: string;
@@ -33,7 +39,7 @@ export function buildGoogleSheetLeadPayload(input: {
     input.childAge !== null &&
     input.childAge !== "";
 
-  const payload: GoogleSheetLeadPayload = {
+  const payload: Omit<GoogleSheetLeadPayload, keyof LeadAttribution> = {
     Course: input.course,
     name: input.name,
     phone: input.phone,
@@ -48,7 +54,7 @@ export function buildGoogleSheetLeadPayload(input: {
     payload.question = question;
   }
 
-  return payload;
+  return { ...payload, ...getLeadAttribution() };
 }
 
 export async function submitLeadToGoogleSheet(
@@ -93,6 +99,11 @@ export async function submitLeadToGoogleSheet(
         `Lead was not saved (HTTP ${response.status}): ${text.slice(0, 200)}`,
       );
     }
+    // Лише назва курсу; ім'я й контакти в аналітику не йдуть
+    track("lead", { label: sendData.question ? "Запитання" : sendData.Course });
+  } catch (error) {
+    track("lead_failed", { label: sendData.Course });
+    throw error;
   } finally {
     clearTimeout(timeout);
   }

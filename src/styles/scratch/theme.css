@@ -182,3 +182,6 @@
         }
       }
     
+
+/* Прелоадер (components/shared/Preloader.astro) */
+body.scratch-site { --pl-bg: #fff9f0; --pl-ink: #2b2440; --pl-accent: #b85a00; }

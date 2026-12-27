@@ -15,6 +15,8 @@ function initSliders(): void {
 
     const update = () => {
       const max = slider.scrollWidth - slider.clientWidth;
+      // усі картки вмістилися — стрілки не потрібні
+      buttons[0].parentElement?.classList.toggle("is-idle", max <= 2);
       const atStart = slider.scrollLeft <= 2;
       const atEnd = slider.scrollLeft >= max - 2;
       buttons.forEach((btn) => {
@@ -32,8 +34,10 @@ function initSliders(): void {
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.getAttribute("aria-disabled") === "true") return;
+        // рівно один «екран» карток: бічні відступи слайдера дорівнюють проміжку
+        const gap = parseFloat(getComputedStyle(slider).columnGap) || 0;
         slider.scrollBy({
-          left: Number(btn.dataset.acSlide) * slider.clientWidth * 0.8,
+          left: Number(btn.dataset.acSlide) * (slider.clientWidth - gap),
           behavior: reducedMotion.matches ? "auto" : "smooth",
         });
       });

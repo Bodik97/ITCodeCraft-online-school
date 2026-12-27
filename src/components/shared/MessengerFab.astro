@@ -4,10 +4,8 @@ import content from "@/data/main.json";
 const fab = content.messengerFab;
 
 interface Props {
-  /** Accent colour of the floating toggle, glow and pulse — match the page theme. */
+  /** Accent colour of the floating toggle — match the page theme. */
   accent?: string;
-  /** Same accent as "r, g, b" for the translucent glow/pulse layers. */
-  accentRgb?: string;
   /** Gradient end of the toggle (a darker shade of the accent). */
   accentDark?: string;
   /** Icon colour on the toggle (dark for light accents, white for saturated ones). */
@@ -18,13 +16,12 @@ interface Props {
 
 const {
   accent = "#22d3ee",
-  accentRgb = "34, 211, 238",
   accentDark = "#2563eb",
   fg = "#0f172a",
   position = "bottom-24 right-5 sm:right-6 lg:bottom-6",
 } = Astro.props;
 
-const rootStyle = `--fab-accent:${accent};--fab-accent-rgb:${accentRgb};--fab-accent-2:${accentDark};--fab-fg:${fg};`;
+const rootStyle = `--fab-accent:${accent};--fab-accent-2:${accentDark};--fab-fg:${fg};`;
 ---
 
 <div
@@ -99,12 +96,6 @@ const rootStyle = `--fab-accent:${accent};--fab-accent-rgb:${accentRgb};--fab-ac
   </div>
 
   <div class="relative flex h-14 w-14 shrink-0 items-center justify-center">
-    <span
-      class="messenger-fab-pulse-ring pointer-events-none absolute inset-[-6px] rounded-full border-2"
-      aria-hidden="true"></span>
-    <span
-      class="messenger-fab-pulse pointer-events-none absolute inset-0 rounded-full"
-      aria-hidden="true"></span>
     <button
       type="button"
       id="messenger-fab-toggle"
@@ -150,16 +141,6 @@ const rootStyle = `--fab-accent:${accent};--fab-accent-rgb:${accentRgb};--fab-ac
 </div>
 
 <style>
-  .messenger-fab-pulse {
-    background-color: rgba(var(--fab-accent-rgb), 0.35);
-    animation: messenger-fab-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
-  .messenger-fab-pulse-ring {
-    border-color: rgba(var(--fab-accent-rgb), 0.5);
-    animation: messenger-fab-ring 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
   .messenger-fab-toggle {
     background: linear-gradient(
       135deg,
@@ -167,23 +148,11 @@ const rootStyle = `--fab-accent:${accent};--fab-accent-rgb:${accentRgb};--fab-ac
       var(--fab-accent-2)
     );
     color: var(--fab-fg);
-    animation: messenger-fab-breathe 2.2s ease-in-out infinite;
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
   }
 
   .messenger-fab-link:focus-visible {
     outline-color: var(--fab-accent);
-  }
-
-  #messenger-fab-root.is-open .messenger-fab-pulse,
-  #messenger-fab-root.is-open .messenger-fab-pulse-ring {
-    animation-play-state: paused;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-
-  #messenger-fab-root.is-open .messenger-fab-toggle {
-    animation-play-state: paused;
-    transform: scale(1);
   }
 
   .messenger-fab-toggle-icons {
@@ -269,61 +238,8 @@ const rootStyle = `--fab-accent:${accent};--fab-accent-rgb:${accentRgb};--fab-ac
     transition-delay: 0s;
   }
 
-  @keyframes messenger-fab-ping {
-    0% {
-      transform: scale(1);
-      opacity: 0.55;
-    }
-    70% {
-      transform: scale(1.35);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1.35);
-      opacity: 0;
-    }
-  }
-
-  @keyframes messenger-fab-ring {
-    0% {
-      transform: scale(1);
-      opacity: 0.7;
-    }
-    75% {
-      transform: scale(1.45);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1.45);
-      opacity: 0;
-    }
-  }
-
-  @keyframes messenger-fab-breathe {
-    0%,
-    100% {
-      transform: scale(1) rotate(0deg);
-      box-shadow:
-        inset 0 0 0 2px rgba(var(--fab-accent-rgb), 0.4),
-        0 0 20px rgba(var(--fab-accent-rgb), 0.4),
-        0 0 32px rgba(var(--fab-accent-rgb), 0.12);
-    }
-    50% {
-      transform: scale(1.04) rotate(0deg);
-      box-shadow:
-        inset 0 0 0 2px rgba(var(--fab-accent-rgb), 0.5),
-        0 0 28px rgba(var(--fab-accent-rgb), 0.55),
-        0 0 44px rgba(var(--fab-accent-rgb), 0.2);
-    }
-  }
-
-  /* Повага до налаштування «зменшити рух»: без пульсації й «дихання» кнопки */
+  /* Повага до налаштування «зменшити рух»: без анімації відкриття */
   @media (prefers-reduced-motion: reduce) {
-    .messenger-fab-pulse,
-    .messenger-fab-pulse-ring,
-    .messenger-fab-toggle {
-      animation: none !important;
-    }
     .messenger-fab-panel,
     .messenger-fab-icon-chat,
     .messenger-fab-icon-close {

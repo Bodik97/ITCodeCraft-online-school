@@ -3,7 +3,9 @@
     "lang": "uk",
     "title": "Full-Stack курс для підлітків 12–17 років | ITCodeCraft",
     "description": "Індивідуальний онлайн-курс Full-Stack для дітей 12–17 років: від першого рядка коду до власних вебзастосунків і AI-продуктів. Пробний урок 45 хв — безоплатно.",
-    "canonical": "https://itcodecraft.tech/fullstack/"
+    "canonical": "https://itcodecraft.tech/fullstack/",
+    "ogImage": "/assets/OGP/fullstack.png",
+    "ogImageAlt": "ITCodeCraft — Full-Stack курс для дітей 12–17 років: дитина не лише користується технологіями, а створює їх"
   },
   "brand": {
     "primary": "ITCode",
@@ -471,6 +473,28 @@
     "label": "Безоплатний урок"
   },
   "footer": {
+    "about": "Онлайн-школа програмування для дітей і підлітків 7–17 років.",
+    "contactsTitle": "Контакти",
+    "phoneLabel": "Телефон",
+    "emailLabel": "Електронна пошта",
+    "hoursLabel": "Графік роботи",
+    "hours": "Щодня з 10:00 до 20:00",
+    "courseTitle": "Навчання",
+    "courseLinks": [
+      {
+        "text": "Програма курсу",
+        "href": "#program"
+      },
+      {
+        "text": "Вартість",
+        "href": "#price"
+      },
+      {
+        "text": "Усі курси школи",
+        "href": "/#courses"
+      }
+    ],
+    "docsTitle": "Документи",
     "links": [
       {
         "text": "Договір оферти",
@@ -481,10 +505,8 @@
         "href": "/privacy/"
       }
     ],
-    "allCourses": {
-      "text": "Усі курси",
-      "href": "/#courses"
-    }
+    "socialTitle": "Ми в соцмережах",
+    "newTabHint": "(відкриється в новій вкладці)"
   },
   "projects": {
     "eyebrow": "Портфоліо за 2 роки",

@@ -1,0 +1,180 @@
+import { env } from "cloudflare:workers";
+import { verifyAccess } from "./access.ts";
+import { aggregateLeads } from "./data.ts";
+import type { Row } from "./data.ts";
+import { demoSummary } from "./demo.ts";
+import { ga4Report, parseServiceAccount, sheetRows } from "./google.ts";
+import { siteSummary } from "./site.ts";
+
+const SECURITY_HEADERS = {
+	"Cache-Control": "private, no-store",
+	"X-Content-Type-Options": "nosniff",
+	"Referrer-Policy": "no-referrer",
+	"X-Robots-Tag": "noindex, nofollow",
+};
+
+const json = (data: unknown, status = 200): Response =>
+	new Response(JSON.stringify(data), {
+		status,
+		headers: { "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS },
+	});
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+function range(url: URL): { from: string; to: string } {
+	const today = new Date();
+	const toParam = url.searchParams.get("to") ?? "";
+	const to = ISO.test(toParam) ? toParam : isoDay(today);
+	const fromDefault = isoDay(new Date(today.getTime() - 29 * 86_400_000));
+	const fromParam = url.searchParams.get("from") ?? "";
+	const from = ISO.test(fromParam) ? fromParam : fromDefault;
+	return from <= to ? { from, to } : { from: to, to: from };
+}
+
+const n = (s: string | undefined) => Number(s ?? 0) || 0;
+
+/** Секрет заданий? «-» — заглушка першого деплою, коли значень ще немає. */
+const isSet = (v: string | undefined): v is string => Boolean(v && v.trim() !== "-");
+
+const isLocal = (url: URL) => url.hostname === "localhost" || url.hostname === "127.0.0.1";
+
+/** Які налаштування ще не задані (лише назви, без значень). */
+function missingSettings(): Array<string> {
+	const all = {
+		ACCESS_TEAM_DOMAIN: env.ACCESS_TEAM_DOMAIN,
+		ACCESS_AUD: env.ACCESS_AUD,
+		GOOGLE_SA_KEY: env.GOOGLE_SA_KEY,
+		GA4_PROPERTY_ID: env.GA4_PROPERTY_ID,
+		SHEET_ID: env.SHEET_ID,
+	};
+	return Object.entries(all)
+		.filter(([, v]) => !isSet(v))
+		.map(([k]) => k);
+}
+
+async function authorize(request: Request, url: URL): Promise<{ email: string } | Response> {
+	if (isSet(env.ACCESS_TEAM_DOMAIN) && isSet(env.ACCESS_AUD)) {
+		const who = await verifyAccess(request, env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD);
+		return who ?? json({ error: "unauthorized" }, 401);
+	}
+	// Без налаштованого Access пускаємо лише локальну розробку; у продакшні — закрито.
+	if (isLocal(url)) {
+		return { email: "local-dev" };
+	}
+	return json({ error: "access_not_configured" }, 503);
+}
+
+async function summary(url: URL, email: string): Promise<Response> {
+	const { from, to } = range(url);
+	const errors: Array<string> = [];
+	const safe = async <T>(label: string, p: Promise<T>, fallback: T): Promise<T> => {
+		try {
+			return await p;
+		} catch (error) {
+			console.error(label, error instanceof Error ? error.message : error);
+			errors.push(label);
+			return fallback;
+		}
+	};
+
+	// Власні події сайту — основа дашборда; Google — додаткове джерело
+	const sitePromise = safe("site", siteSummary(env.DB, from, to), null);
+	const missing = missingSettings().filter((k) => !k.startsWith("ACCESS_"));
+	if (missing.length) {
+		const site = await sitePromise;
+		if (isLocal(url) && !site?.since) {
+			return json({ ...demoSummary(from, to), user: email, demo: true, missing });
+		}
+		const base = { from, to, user: email, demo: false, errors, missing };
+		return json({ ...base, site, traffic: null, leads: null });
+	}
+
+	const sa = parseServiceAccount(env.GOOGLE_SA_KEY);
+	const dateRanges = [{ startDate: from, endDate: to }];
+	const report = (dimensions: Array<string>, metrics: Array<string>) =>
+		ga4Report(sa, env.GA4_PROPERTY_ID, { dateRanges, dimensions, metrics });
+
+	const [site, daily, channels, pages, devices, leadRows, spendRows] = await Promise.all([
+		sitePromise,
+		safe("ga4", report(["date"], ["sessions", "activeUsers", "keyEvents"]), []),
+		safe("ga4", report(["sessionSource", "sessionMedium"], ["sessions", "keyEvents"]), []),
+		safe("ga4", report(["landingPage"], ["sessions", "engagementRate", "keyEvents"]), []),
+		safe("ga4", report(["deviceCategory"], ["sessions", "keyEvents"]), []),
+		safe<Array<Row>>("sheet_leads", sheetRows(sa, env.SHEET_ID, env.LEADS_SHEET), []),
+		safe<Array<Row>>("sheet_spend", sheetRows(sa, env.SHEET_ID, env.SPEND_SHEET), []),
+	]);
+
+	return json({
+		from,
+		to,
+		user: email,
+		demo: false,
+		errors: [...new Set(errors)],
+		missing: [],
+		site,
+		traffic: {
+			daily: daily
+				.map((r) => ({
+					date: `${r.date.slice(0, 4)}-${r.date.slice(4, 6)}-${r.date.slice(6, 8)}`,
+					sessions: n(r.sessions),
+					users: n(r.activeUsers),
+					keyEvents: n(r.keyEvents),
+				}))
+				.sort((a, b) => a.date.localeCompare(b.date)),
+			channels: channels
+				.map((r) => ({
+					key: `${r.sessionSource} / ${r.sessionMedium}`,
+					sessions: n(r.sessions),
+					keyEvents: n(r.keyEvents),
+				}))
+				.sort((a, b) => b.sessions - a.sessions)
+				.slice(0, 15),
+			pages: pages
+				.map((r) => ({
+					key: r.landingPage.split("?")[0] || "/",
+					sessions: n(r.sessions),
+					engagement: n(r.engagementRate),
+					keyEvents: n(r.keyEvents),
+				}))
+				.sort((a, b) => b.sessions - a.sessions)
+				.slice(0, 15),
+			devices: devices.map((r) => ({
+				key: r.deviceCategory,
+				sessions: n(r.sessions),
+				keyEvents: n(r.keyEvents),
+			})),
+		},
+		leads: aggregateLeads(leadRows, spendRows, from, to),
+	});
+}
+
+export default {
+	async fetch(request): Promise<Response> {
+		const url = new URL(request.url);
+		if (!url.pathname.startsWith("/api/")) {
+			return new Response("Not found", { status: 404 });
+		}
+		if (request.method !== "GET") {
+			return json({ error: "method_not_allowed" }, 405);
+		}
+
+		const auth = await authorize(request, url);
+		if ("status" in auth) {
+			return auth;
+		}
+
+		if (url.pathname === "/api/me") {
+			return json({ user: auth.email, missing: missingSettings() });
+		}
+		if (url.pathname === "/api/summary") {
+			try {
+				return await summary(url, auth.email);
+			} catch (error) {
+				console.error("summary", error instanceof Error ? error.message : error);
+				return json({ error: "internal" }, 500);
+			}
+		}
+		return json({ error: "not_found" }, 404);
+	},
+} satisfies ExportedHandler;

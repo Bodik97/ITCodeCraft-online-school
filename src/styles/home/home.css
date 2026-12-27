@@ -772,3 +772,6 @@ body.home-site #register .input-label .iti__tel-input {
 body.home-site .modal-success-desc {
   color: #444a6b;
 }
+
+/* Прелоадер (components/shared/Preloader.astro) */
+body.home-site { --pl-bg: var(--h-bg); --pl-ink: var(--h-text); --pl-accent: var(--h-accent); }

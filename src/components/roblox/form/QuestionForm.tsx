@@ -5,7 +5,7 @@ import PhoneField from "./PhoneField";
 import { questionSchema, type QuestionFormValues } from "./questionSchema";
 import { submitLead, type CrmParams } from "./submitLead";
 import { Honeypot, isBot } from "./Honeypot";
-import { dispatchFormSuccess } from "@/lib/formEvents";
+import { dispatchFormInvalid, dispatchFormSuccess } from "@/lib/formEvents";
 
 type FormCopy = {
   submitLabel: string;
@@ -47,7 +47,7 @@ export default function QuestionForm({ copy, crm }: Props) {
       fields: values,
     });
     reset();
-  });
+  }, dispatchFormInvalid);
 
   return (
     <form

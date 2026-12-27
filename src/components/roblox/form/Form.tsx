@@ -6,7 +6,7 @@ import PhoneField from "./PhoneField";
 import { leadSchema, type LeadFormValues } from "./schema";
 import { submitLead, type CrmParams } from "./submitLead";
 import { Honeypot, isBot } from "./Honeypot";
-import { dispatchFormSuccess } from "@/lib/formEvents";
+import { dispatchFormInvalid, dispatchFormSuccess } from "@/lib/formEvents";
 
 export type { CrmParams };
 
@@ -64,7 +64,7 @@ export default function LeadForm({ copy, crm }: Props) {
       withRedirect: true,
     });
     reset(emptyValues);
-  });
+  }, dispatchFormInvalid);
 
   return (
     <form

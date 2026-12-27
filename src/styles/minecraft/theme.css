@@ -348,3 +348,6 @@
         }
       }
     
+
+/* Прелоадер (components/shared/Preloader.astro) */
+body.minecraft-site { --pl-bg: #eaf6e2; --pl-ink: #1f2937; --pl-accent: #3b7a26; }

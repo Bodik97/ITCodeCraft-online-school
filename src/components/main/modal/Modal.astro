@@ -150,6 +150,7 @@ const modal = data.modal;
 
       modalRoot.removeAttribute("inert");
       modalRoot.setAttribute("aria-hidden", "false");
+      document.dispatchEvent(new CustomEvent("itcc:modal-open")); // MODAL_OPEN_EVENT у lib/formEvents.ts
       modalRoot.classList.remove("pointer-events-none");
       document.body.style.overflow = "hidden";
       requestAnimationFrame(() => {

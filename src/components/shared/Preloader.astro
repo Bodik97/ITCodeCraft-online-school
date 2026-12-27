@@ -1,0 +1,83 @@
+---
+/**
+ * Прелоадер сторінки. Кольори — токени --pl-* у темі сторінки (body.*-site).
+ * Ховається, щойно готові DOM і шрифти; якщо скрипт не спрацював — CSS-анімацією через 2.5 с.
+ */
+import content from "@/data/main.json";
+const { primary, accent } = content.brand;
+---
+
+<div id="page-preloader" class="pl" aria-hidden="true">
+  <svg class="pl-mark" viewBox="0 0 64 40" width="96" height="60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="pl-left" d="M18 8 6 20l12 12"></path>
+    <path class="pl-slash" d="M37 5 27 35"></path>
+    <path class="pl-right" d="m46 8 12 12-12 12"></path>
+  </svg>
+  <span class="pl-name">{primary}<span class="pl-accent">{accent}</span></span>
+</div>
+<noscript><style is:inline>.pl { display: none !important; }</style></noscript>
+
+<script is:inline>
+  (function () {
+    var el = document.getElementById("page-preloader");
+    if (!el) return;
+    var MIN_MS = 400; // щоб не блимав на швидкому з'єднанні
+    var MAX_MS = 2000; // не тримаємо сторінку через повільні шрифти
+    var start = performance.now();
+    var done = false;
+    var hide = function () {
+      if (done) return;
+      done = true;
+      setTimeout(function () {
+        el.classList.add("is-done");
+        setTimeout(function () { el.remove(); }, 350);
+      }, Math.max(0, MIN_MS - (performance.now() - start)));
+    };
+    setTimeout(hide, MAX_MS);
+    document.addEventListener("DOMContentLoaded", function () {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(hide, hide);
+      else hide();
+    });
+  })();
+</script>
+
+<style>
+  .pl {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--pl-bg, #ffffff);
+    color: var(--pl-accent, #6457f0);
+    transition: opacity 0.3s ease-out;
+    animation: pl-failsafe 0.3s ease-out 2.5s forwards;
+  }
+  .pl.is-done {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pl-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--pl-ink, #1d2140);
+  }
+  .pl-accent { color: var(--pl-accent, #6457f0); }
+  .pl-left { animation: pl-left 1s ease-in-out infinite alternate; }
+  .pl-right { animation: pl-right 1s ease-in-out infinite alternate; }
+  .pl-slash { animation: pl-slash 1s ease-in-out infinite alternate; }
+
+  @keyframes pl-left { from { transform: translateX(5px); } to { transform: translateX(-2px); } }
+  @keyframes pl-right { from { transform: translateX(-5px); } to { transform: translateX(2px); } }
+  @keyframes pl-slash { from { opacity: 0.25; } to { opacity: 1; } }
+  @keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pl { transition: none; animation-duration: 0.01ms; }
+    .pl-left, .pl-right, .pl-slash { animation: none; }
+  }
+</style>

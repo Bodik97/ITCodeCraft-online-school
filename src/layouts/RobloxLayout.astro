@@ -3,6 +3,7 @@ import "@/styles/global.css";
 import data from "@/data/roblox.json";
 import Analytics from "@/components/shared/Analytics.astro";
 import AnalyticsNoscript from "@/components/shared/AnalyticsNoscript.astro";
+import Preloader from "@/components/shared/Preloader.astro";
 
 interface Props {
   title: string;
@@ -63,6 +64,7 @@ const organizationJsonLd = JSON.stringify({
   </head>
   <body class="roblox-site min-h-dvh flex flex-col font-sans antialiased">
     <AnalyticsNoscript />
+    <Preloader />
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:p-4 focus:bg-white focus:z-[100] focus:text-[#6366F1] focus:font-bold">
       Перейти до головного контенту
