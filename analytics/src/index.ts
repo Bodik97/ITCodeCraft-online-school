@@ -32,6 +32,12 @@ function range(url: URL): { from: string; to: string } {
 	return from <= to ? { from, to } : { from: to, to: from };
 }
 
+/** Обрана сторінка (`?page=/roblox/`) або порожньо — увесь сайт. */
+function pageParam(url: URL): string {
+	const page = url.searchParams.get("page") ?? "";
+	return /^\/[\w/.-]{0,199}$/.test(page) ? page : "";
+}
+
 const n = (s: string | undefined) => Number(s ?? 0) || 0;
 
 /** Секрет заданий? «-» — заглушка першого деплою, коли значень ще немає. */
@@ -79,7 +85,7 @@ async function summary(url: URL, email: string): Promise<Response> {
 	};
 
 	// Власні події сайту — основа дашборда; Google — додаткове джерело
-	const sitePromise = safe("site", siteSummary(env.DB, from, to), null);
+	const sitePromise = safe("site", siteSummary(env.DB, from, to, pageParam(url)), null);
 	const missing = missingSettings().filter((k) => !k.startsWith("ACCESS_"));
 	if (missing.length) {
 		const site = await sitePromise;

@@ -145,6 +145,8 @@ function demoSite(
 		pages: ["/", "/roblox/", "/minecraft/", "/scratch/", "/fullstack/"].map((key, i) => ({
 			key,
 			visits: part(0.5 / (i + 1)),
+			formViews: part(0.2 / (i + 1)),
+			formStarts: part(0.05 / (i + 1)),
 			leads: Math.round(leads.length / (i + 2)),
 		})),
 		devices: [

@@ -191,6 +191,30 @@
 				margin: 2px 0 0;
 				color: var(--muted);
 			}
+			.pages {
+				flex-wrap: wrap;
+				justify-self: start;
+			}
+			.scope {
+				margin: 8px 0 0;
+				font-size: 16px;
+			}
+			.link {
+				all: unset;
+				cursor: pointer;
+				color: var(--accent-2);
+				text-decoration: underline;
+				text-underline-offset: 3px;
+				padding: 4px 0;
+			}
+			.link:focus-visible,
+			.seg button:focus-visible {
+				outline: 2px solid var(--accent-2);
+				outline-offset: 2px;
+			}
+			tr.on td {
+				background: var(--surface-2);
+			}
 			.pick {
 				display: flex;
 				flex-wrap: wrap;
@@ -392,6 +416,8 @@
 				<label>по <input type="date" id="to" /></label>
 			</div>
 
+			<div class="seg pages" id="pages" role="group" aria-label="Сторінка сайту"></div>
+
 			<div id="banners"></div>
 
 			<section class="block" id="site" aria-labelledby="site-h">
@@ -399,6 +425,14 @@
 					<h2 id="site-h">Дані з сайту</h2>
 					<p class="sub" id="since"></p>
 				</div>
+				<section class="card">
+					<h3>Порівняння сторінок</h3>
+					<p class="sub">
+						Кількість візитів на кожному кроці. Натисніть назву, щоб побачити сторінку окремо
+					</p>
+					<div class="table-wrap" id="s-pages"></div>
+				</section>
+				<h3 class="scope" id="scope" aria-live="polite"></h3>
 				<dl class="kpis" id="s-kpis"></dl>
 				<div class="grid">
 					<section class="card">
@@ -426,14 +460,14 @@
 				</div>
 				<div class="grid">
 					<section class="card">
-						<h3>Сторінки</h3>
-						<p class="sub">Візити, у яких відкривали сторінку; поруч частка заявок з неї</p>
-						<div id="s-pages"></div>
-					</section>
-					<section class="card">
 						<h3>Заявки за курсом</h3>
 						<p class="sub">Курс, вказаний у формі</p>
 						<div id="s-courses"></div>
+					</section>
+					<section class="card">
+						<h3>Рекламні кампанії</h3>
+						<p class="sub">Візити з міткою utm_campaign; поруч частка заявок</p>
+						<div id="s-campaigns"></div>
 					</section>
 				</div>
 				<div class="grid">
@@ -464,17 +498,14 @@
 						<div id="s-buttons"></div>
 					</section>
 				</div>
-				<section class="card">
-					<h3>Рекламні кампанії</h3>
-					<p class="sub">Візити з міткою utm_campaign; поруч частка заявок</p>
-					<div id="s-campaigns"></div>
-				</section>
 			</section>
 
 			<section class="block" id="google" aria-labelledby="google-h">
 				<div class="block-head">
 					<h2 id="google-h">Дані з Google</h2>
-					<p class="sub">GA4 і таблиця заявок: історія, оплати та витрати на рекламу</p>
+					<p class="sub">
+						Увесь сайт, вибір сторінки тут не діє. Історія, оплати та витрати на рекламу
+					</p>
 				</div>
 				<div id="g-off" class="banner" hidden></div>
 				<div id="g-on" class="block">
@@ -1026,6 +1057,66 @@
 				benefits: "Переваги",
 			};
 
+			const PAGES = {
+				"/": "Головна",
+				"/roblox/": "Roblox",
+				"/minecraft/": "Minecraft",
+				"/scratch/": "Scratch",
+				"/fullstack/": "Full-Stack",
+				"/oferta/": "Оферта",
+				"/privacy/": "Політика",
+			};
+			let page = "";
+			function setPage(p) {
+				page = p;
+				drawTabs();
+				load();
+			}
+			function drawTabs() {
+				const tab = (key, text) => {
+					const b = el("button", { type: "button", "aria-pressed": String(key === page), text });
+					b.addEventListener("click", () => setPage(key));
+					return b;
+				};
+				const other = page && !PAGES[page] ? [tab(page, page)] : [];
+				$("#pages").replaceChildren(
+					tab("", "Усі сторінки"),
+					...Object.entries(PAGES).map(([k, t]) => tab(k, t)),
+					...other,
+				);
+			}
+			function renderPages(rows) {
+				const zero = { visits: 0, formViews: 0, formStarts: 0, leads: 0 };
+				const all = [
+					...rows,
+					...Object.keys(PAGES)
+						.filter((k) => !rows.some((r) => r.key === k))
+						.map((key) => ({ key, ...zero })),
+				];
+				table(
+					$("#s-pages"),
+					[
+						["Сторінка", (r) => PAGES[r.key] || r.key],
+						["Візити", (r) => fmt.format(r.visits)],
+						["Побачили форму", (r) => fmt.format(r.formViews)],
+						["Почали форму", (r) => fmt.format(r.formStarts)],
+						["Заявки", (r) => fmt.format(r.leads)],
+						["Візит → заявка", (r) => pct(div(r.leads, r.visits))],
+					],
+					all,
+					"",
+				);
+				$("#s-pages")
+					.querySelectorAll("tbody tr")
+					.forEach((tr, i) => {
+						const key = all[i].key;
+						const b = el("button", { type: "button", class: "link", text: PAGES[key] || key });
+						b.addEventListener("click", () => setPage(key));
+						tr.firstChild.replaceChildren(b);
+						if (key === page) tr.classList.add("on");
+					});
+			}
+
 			function renderSite(d) {
 				const S = d.site;
 				$("#site").hidden = !S;
@@ -1034,6 +1125,7 @@
 					? `Власний збір, без Google. Дані збираються з ${human(S.since)} · Візит — одна вкладка браузера, до 30 хвилин без дій.`
 					: "Збір ще не почався: перші цифри з'являться після першого візиту на сайт.";
 				const T = S.total;
+				$("#scope").textContent = page ? `Сторінка: ${PAGES[page] || page}` : "Усі сторінки разом";
 				$("#s-kpis").replaceChildren(
 					...[
 						["Візити", fmt.format(T.visits), `${fmt.format(T.views)} переглядів сторінок`],
@@ -1068,7 +1160,7 @@
 				const split = { value: (i) => i.visits, extra: (i) => pct(div(i.leads, i.visits)) };
 				const n = { value: (i) => i.n };
 				bars($("#s-sources"), S.sources, split);
-				bars($("#s-pages"), S.pages, split);
+				renderPages(S.pages);
 				bars($("#s-campaigns"), S.campaigns, {
 					...split,
 					empty: "Візитів з міткою utm_campaign за період немає",
@@ -1118,6 +1210,7 @@
 			}
 
 			/* ---------- завантаження ---------- */
+			drawTabs();
 			let ctrl;
 			async function load() {
 				const from = $("#from").value,
@@ -1126,10 +1219,13 @@
 				ctrl = new AbortController();
 				document.body.classList.add("loading");
 				try {
-					const res = await fetch(`/api/summary?from=${from}&to=${to}`, {
-						signal: ctrl.signal,
-						credentials: "same-origin",
-					});
+					const res = await fetch(
+						`/api/summary?from=${from}&to=${to}&page=${encodeURIComponent(page)}`,
+						{
+							signal: ctrl.signal,
+							credentials: "same-origin",
+						},
+					);
 					const data = await res.json().catch(() => ({}));
 					if (!res.ok) return showError(res.status, data);
 					render(data);
