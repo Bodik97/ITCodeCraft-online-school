@@ -112,9 +112,16 @@ it("рахує візити, шлях до заявки та секції з в�
 	expect(s.sources).toContainEqual({ key: "google / cpc", visits: 1, leads: 1 });
 	expect(s.sources).toContainEqual({ key: "Прямий захід", visits: 1, leads: 0 });
 	expect(s.pages).toEqual([
-		{ key: "/", visits: 2, leads: 0 },
-		{ key: "/roblox/", visits: 1, leads: 1 },
+		{ key: "/", visits: 2, formViews: 0, formStarts: 0, leads: 0 },
+		{ key: "/roblox/", visits: 1, formViews: 1, formStarts: 1, leads: 1 },
 	]);
+	const roblox = await siteSummary(env.DB, "2026-12-01", "2026-12-31", "/roblox/");
+	expect(roblox.total).toMatchObject({ visits: 1, views: 1, formStarts: 1, leads: 1 });
+	expect(roblox.sections).toEqual([]);
+	expect(roblox.pages).toEqual(s.pages);
+	const home = await siteSummary(env.DB, "2026-12-01", "2026-12-31", "/");
+	expect(home.total).toMatchObject({ visits: 2, leads: 0, formStarts: 0 });
+	expect(home.sections).toHaveLength(1);
 	expect(s.courses).toEqual([{ key: "Roblox", n: 1 }]);
 	expect(s.formErrors).toEqual([{ key: "phone", n: 1 }]);
 	expect(s.sections).toEqual([{ path: "/", key: "faq", visits: 1, share: 0.5 }]);
