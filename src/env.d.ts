@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly PUBLIC_GOOGLE_SCRIPT_URL?: string;
   readonly PUBLIC_ITCC_TRACK_ENDPOINT?: string;
+  readonly PUBLIC_ITCC_EVENTS_ENDPOINT?: string;
   readonly PUBLIC_GTM_ID?: string;
   readonly PUBLIC_TELEGRAM_BOT_TOKEN?: string;
   readonly PUBLIC_TELEGRAM_CHAT_ID?: string;

@@ -17,6 +17,39 @@ dataLayer-події, які вже шле сайт (їх підхоплює GTM
 | `registration_modal_open` | `cta_source`, `course` | Modal.astro |
 | `page_group` (init push) | `main` / `minecraft` / `scratch` / `frontend` | Analytics.astro |
 
+### Джерело заявки в Google Таблиці
+
+`src/lib/attribution.ts` на кожній сторінці (через `Analytics.astro`) запам'ятовує в `localStorage`
+джерело візиту, а `buildGoogleSheetLeadPayload` додає його до заявки. Модель — **last non-direct**:
+прямий захід не перетирає рекламне джерело; перший дотик зберігається окремо (90 днів).
+
+Нові поля payload — **у кінці**, після всіх старих (`Course … SiteURL`, `question`):
+
+| Поле | Що це |
+|---|---|
+| `Source` / `Medium` / `Campaign` / `Term` / `Content` | останнє не-пряме джерело: UTM, або `google/cpc` за `gclid`, `facebook/paid_social` за `fbclid`, або реферер (`google/organic`, `instagram/social`, `<домен>/referral`) |
+| `Gclid` / `Fbclid` | click id Google Ads / Meta (для офлайн-конверсій) |
+| `Referrer` | домен зовнішнього сайту, з якого прийшли |
+| `LandingPage` | сторінка входу цього візиту (напр. `/` при заявці на `/fullstack`) |
+| `FirstSource` / `FirstMedium` / `FirstCampaign` | найперший візит; `(direct)/(none)` — прямий |
+
+**Apps Script таблиці заявок треба оновити** (його немає в репо): додати 12 колонок у кінець аркуша
+і записувати ці поля. Якщо скрипт пише за назвами полів — достатньо додати заголовки; якщо фіксованим
+списком у `appendRow([...])` — дописати їх у кінець списку:
+
+```js
+const ATTR = ["Source","Medium","Campaign","Term","Content","Gclid","Fbclid","Referrer","LandingPage","FirstSource","FirstMedium","FirstCampaign"];
+// ...у doPost, після наявних полів:
+row.push(...ATTR.map((k) => data[k] || ""));
+```
+
+Персональних даних тут немає; у `dataLayer` ці поля не передаються.
+
+### Власний збір подій (дашборд)
+
+`src/lib/track.ts` надсилає знеособлені події в Cloudflare (`PUBLIC_ITCC_EVENTS_ENDPOINT`; порожньо = вимкнено).
+Перелік подій, захист і запуск — `analytics/README.md`.
+
 ### Telegram (поведінкові події)
 
 `window.itccTrack(event, label)` → `PUBLIC_ITCC_TRACK_ENDPOINT` (Apps Script) → Telegram.

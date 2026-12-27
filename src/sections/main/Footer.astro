@@ -40,7 +40,7 @@ const currentYear = new Date().getFullYear();
         </ul>
       </div>
 
-      <div class="flex gap-4 md:absolute md:left-6 md:bottom-16">
+      {content.footerSection.showSocialLinks && <div class="flex gap-4 md:absolute md:left-6 md:bottom-16">
         {
           content.footerSection.socialLinks.map((link) => (
             <a
@@ -54,7 +54,7 @@ const currentYear = new Date().getFullYear();
             </a>
           ))
         }
-      </div>
+      </div>}
       <div>
         <h3 class="text-ink font-bold font-display mb-6 tracking-wide">
           {content.footerSection.contactsTitle}

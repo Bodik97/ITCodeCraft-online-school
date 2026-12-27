@@ -6,7 +6,7 @@ import { useUserInfoStore } from '@/store/useUserInfoStore.ts';
 import { cn, pushGtmEvent, uid } from '@/lib/utils';
 
 
-import { dispatchFormError, dispatchFormSuccess } from '@/lib/formEvents';
+import { dispatchFormError, dispatchFormInvalid, dispatchFormSuccess } from '@/lib/formEvents';
 import { reportError, reportLeadSuccess } from '@/lib/reportError';
 import {
   buildGoogleSheetLeadPayload,
@@ -193,7 +193,7 @@ export default function FormComponent({
                     data-form-id={crmParams.formId}
                     noValidate
                     autoComplete="on"
-                    onSubmit={handleSubmit(onSubmit)}
+                    onSubmit={handleSubmit(onSubmit, dispatchFormInvalid)}
                 >
                     <input
                         ref={honeypotRef}

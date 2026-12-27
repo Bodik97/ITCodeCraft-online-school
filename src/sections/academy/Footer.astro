@@ -2,17 +2,50 @@
 import content from "@/data/academy.json";
 import main from "@/data/main.json";
 const { brand, footer } = content;
-const { phone, linkPhone, email } = main.footerSection;
+const { phone, linkPhone, email, showSocialLinks, socialLinks, copyrightSuffix } = main.footerSection;
+const year = new Date().getFullYear();
 ---
 
 <footer class="ac-footer">
-  <div class="ac-wrap ac-footer-row">
-    <span class="ac-footer-brand">{brand.primary}<span class="ac-accent">{brand.accent}</span></span>
-    <div class="ac-footer-links">
-      <a href={linkPhone}>{phone}</a>
-      <a href={`mailto:${email}`}>{email}</a>
-      {footer.links.map((link) => <a href={link.href}>{link.text}</a>)}
-      <a href={footer.allCourses.href} class="ac-accent">{footer.allCourses.text}</a>
+  <div class="ac-wrap">
+    <div class="ac-footer-row">
+      <div>
+        <p class="ac-footer-brand">{brand.primary}<span class="ac-accent">{brand.accent}</span></p>
+        <p class="ac-footer-about">{footer.about}</p>
+      </div>
+
+      <section aria-labelledby="ac-footer-contacts">
+        <h2 id="ac-footer-contacts" class="ac-footer-title">{footer.contactsTitle}</h2>
+        <dl class="ac-footer-contacts">
+          <div><dt>{footer.phoneLabel}</dt><dd><a href={linkPhone}>{phone}</a></dd></div>
+          <div><dt>{footer.emailLabel}</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+          <div><dt>{footer.hoursLabel}</dt><dd>{footer.hours}</dd></div>
+        </dl>
+      </section>
+
+      <nav aria-labelledby="ac-footer-course">
+        <h2 id="ac-footer-course" class="ac-footer-title">{footer.courseTitle}</h2>
+        <ul class="ac-footer-list">
+          {footer.courseLinks.map((link) => <li><a href={link.href}>{link.text}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="ac-footer-docs">
+        <h2 id="ac-footer-docs" class="ac-footer-title">{footer.docsTitle}</h2>
+        <ul class="ac-footer-list">
+          {footer.links.map((link) => <li><a href={link.href}>{link.text}</a></li>)}
+        </ul>
+      </nav>
+
+      {showSocialLinks && <nav aria-labelledby="ac-footer-social">
+        <h2 id="ac-footer-social" class="ac-footer-title">{footer.socialTitle}</h2>
+        <ul class="ac-footer-list">
+          {socialLinks.map((link) => (
+            <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span class="sr-only"> {footer.newTabHint}</span></a></li>
+          ))}
+        </ul>
+      </nav>}
     </div>
+    <p class="ac-footer-copy">© {year} {copyrightSuffix}</p>
   </div>
 </footer>

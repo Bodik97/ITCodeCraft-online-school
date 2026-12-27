@@ -243,3 +243,6 @@ body.roblox-site .faq-trigger:focus-visible {
   outline-offset: -3px;
   border-radius: 1rem;
 }
+
+/* Прелоадер (components/shared/Preloader.astro) */
+body.roblox-site { --pl-bg: var(--roblox-bg-soft); --pl-ink: var(--roblox-dark); --pl-accent: var(--roblox-primary-dark); }

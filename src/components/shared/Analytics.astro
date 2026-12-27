@@ -19,6 +19,14 @@ const gtmId = import.meta.env.PUBLIC_GTM_ID?.trim();
 const conversionSendTo = adsSendTo?.trim() || "";
 ---
 <ItccTrack />
+<script>
+  // Джерело візиту (UTM, gclid/fbclid, реферер) → localStorage, щоб додати його до заявки
+  import { captureAttribution } from "@/lib/attribution";
+  // Власний збір подій для дашборда (analytics/); без PUBLIC_ITCC_EVENTS_ENDPOINT вимкнений
+  import { startTracking } from "@/lib/track";
+  captureAttribution();
+  startTracking();
+</script>
 {
   gtmId && (
     <>
