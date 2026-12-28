@@ -20,5 +20,6 @@ export function unlockBodyScroll(): void {
   document.documentElement.classList.remove("scroll-locked");
   document.body.classList.remove("scroll-locked");
   document.body.style.top = "";
-  window.scrollTo(0, scrollY);
+  // instant: інакше scroll-behavior: smooth прокручує сторінку від самого верху
+  window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
 }

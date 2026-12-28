@@ -11,7 +11,7 @@ const { phone, linkPhone, privacyPolicy } = main.footerSection;
   <div id="signup" class="ac-signup" data-cta-section="signup">
     <p class="ac-eyebrow">{signup.eyebrow}</p>
     <h2 class="ac-signup-title">{signup.title}</h2>
-    <div class="ac-form" data-ac-form>
+    <div class="ac-form" data-ac-form={crm.formId}>
       <Form
         client:visible
         formFields={signup.fields}

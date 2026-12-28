@@ -13,6 +13,7 @@ import Faq from "@/sections/academy/Faq.astro";
 import Signup from "@/sections/academy/Signup.astro";
 import Footer from "@/sections/academy/Footer.astro";
 import StickyCta from "@/sections/academy/StickyCta.astro";
+import PackageModal from "@/sections/academy/PackageModal.astro";
 ---
 
 <AcademyLayout>
@@ -36,6 +37,7 @@ import StickyCta from "@/sections/academy/StickyCta.astro";
     fg="#0b1020"
     position="bottom-24 right-4 md:bottom-6 md:right-6"
   />
+  <PackageModal />
   <script>
     import { initAcademy } from "@/lib/landing/academy";
     initAcademy();

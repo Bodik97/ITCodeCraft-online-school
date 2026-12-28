@@ -259,6 +259,16 @@ body.academy-site .ac-signup-title { margin-top: 12px; font-size: clamp(28px, 4v
 .ac-form-result { margin: 16px 0 6px; font-family: var(--ac-display); font-size: 26px; font-weight: 700; }
 .ac-form-error { margin-top: 12px; font-weight: 600; color: #ff8a80; }
 
+/* Модалка запису з пакета занять */
+.ac-modal { --form-accent: #7887ff; --form-accent-rgb: 120, 135, 255; --form-accent-fg: #0b1020; position: fixed; inset: 0; z-index: 80; display: flex; padding: 16px; overflow-y: auto; background: rgba(6, 9, 16, 0.78); overscroll-behavior: contain; }
+.ac-modal[inert] { display: none; }
+.ac-modal-panel { position: relative; width: 100%; max-width: 480px; margin: auto; padding: 28px 22px; border: 1px solid rgba(var(--ac-accent-rgb), 0.35); border-radius: 22px; background: var(--ac-surface); }
+body.academy-site .ac-modal-title { padding-right: 44px; font-size: 26px; font-weight: 700; line-height: 1.15; }
+.ac-modal-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--ac-soft); cursor: pointer; }
+.ac-modal-close:hover { background: rgba(255, 255, 255, 0.06); color: var(--ac-ink); }
+.ac-modal-package { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(var(--ac-teal-rgb), 0.1); font-size: 17px; font-weight: 600; line-height: 1.4; }
+.ac-modal-package span { display: block; margin-bottom: 2px; font-family: var(--ac-mono); font-size: 12px; font-weight: 500; color: var(--ac-teal); }
+
 /* Футер і липка кнопка */
 .ac-footer { margin-top: auto; padding: 40px 20px 100px; border-top: 1px solid var(--ac-line); }
 .ac-footer-row { display: grid; gap: 32px; }
@@ -311,10 +321,12 @@ body.academy-site .ac-footer-title { font-size: 16px; font-weight: 600; letter-s
 
 @keyframes ac-unfold { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes ac-reveal { from { opacity: 0; transform: translateY(24px); } }
+@keyframes ac-modal-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes ac-blink { 50% { opacity: 0; } }
 @keyframes ac-float { 50% { transform: translateY(-8px); } }
 
 @media (prefers-reduced-motion: no-preference) {
+  .ac-modal-panel { animation: ac-modal-in 0.25s ease-out; }
   .ac-slider { scroll-behavior: smooth; }
   .ac-caret { animation: ac-blink 1.1s steps(1) infinite; }
   .ac-app { animation: ac-float 6s ease-in-out infinite; }

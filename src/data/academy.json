@@ -15,7 +15,8 @@
   },
   "crm": {
     "productName": "Full-Stack",
-    "formId": "frontend-landing"
+    "formId": "frontend-landing",
+    "packageFormId": "frontend-package"
   },
   "header": {
     "navLabel": "Розділи сторінки",
@@ -365,6 +366,12 @@
     "perLessonLabel": "за урок",
     "lessonsLabel": "уроків",
     "featuresTitle": "У кожен пакет входить",
+    "modal": {
+      "title": "Запис на безоплатний урок",
+      "packageLabel": "Обраний пакет",
+      "text": "Почнемо з безоплатного пробного уроку, 45 хв.",
+      "closeLabel": "Закрити вікно"
+    },
     "cta": "Записатися на безоплатний урок",
     "packages": [
       {

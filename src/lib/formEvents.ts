@@ -12,12 +12,13 @@ export function dispatchFormInvalid(errors: object): void {
   document.dispatchEvent(new CustomEvent<string[]>(FORM_INVALID_EVENT, { detail: Object.keys(errors) }));
 }
 
-export function dispatchFormSuccess(): void {
-  document.dispatchEvent(new CustomEvent(FORM_SUCCESS_EVENT));
+/** formId у detail — щоб на сторінці з кількома формами реагувала лише потрібна. */
+export function dispatchFormSuccess(formId?: string): void {
+  document.dispatchEvent(new CustomEvent(FORM_SUCCESS_EVENT, { detail: formId }));
 }
 
-export function dispatchFormError(): void {
-  document.dispatchEvent(new CustomEvent(FORM_ERROR_EVENT));
+export function dispatchFormError(formId?: string): void {
+  document.dispatchEvent(new CustomEvent(FORM_ERROR_EVENT, { detail: formId }));
 }
 
 export function onFormSuccess(handler: EventListener): void {
