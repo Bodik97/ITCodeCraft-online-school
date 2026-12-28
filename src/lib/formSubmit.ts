@@ -22,7 +22,10 @@ export type GoogleSheetLeadPayload = {
   SiteURL: string;
   /** Запитання з FAQ-форми (опціонально) */
   question?: string;
-} & LeadAttribution;
+} & LeadAttribution & {
+  /** Обраний пакет занять, напр. «16 уроків — 10 600 грн» (лише з кнопок пакетів) */
+  Package?: string;
+};
 
 export function buildGoogleSheetLeadPayload(input: {
   course: string;
@@ -32,6 +35,7 @@ export function buildGoogleSheetLeadPayload(input: {
   childAge?: number | string | null;
   email?: string;
   question?: string;
+  packageName?: string;
   siteUrl?: string;
 }): GoogleSheetLeadPayload {
   const hasChildAge =
@@ -39,7 +43,7 @@ export function buildGoogleSheetLeadPayload(input: {
     input.childAge !== null &&
     input.childAge !== "";
 
-  const payload: Omit<GoogleSheetLeadPayload, keyof LeadAttribution> = {
+  const payload: Omit<GoogleSheetLeadPayload, keyof LeadAttribution | "Package"> = {
     Course: input.course,
     name: input.name,
     phone: input.phone,
@@ -54,7 +58,12 @@ export function buildGoogleSheetLeadPayload(input: {
     payload.question = question;
   }
 
-  return { ...payload, ...getLeadAttribution() };
+  const packageName = input.packageName?.trim();
+  return {
+    ...payload,
+    ...getLeadAttribution(),
+    ...(packageName ? { Package: packageName } : {}),
+  };
 }
 
 export async function submitLeadToGoogleSheet(

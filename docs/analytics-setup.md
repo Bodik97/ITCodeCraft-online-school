@@ -45,6 +45,33 @@ row.push(...ATTR.map((k) => data[k] || ""));
 
 Персональних даних тут немає; у `dataLayer` ці поля не передаються.
 
+### Обраний пакет занять (`/fullstack`)
+
+Кнопки в блоці «Пакети занять» відкривають модалку (`sections/academy/PackageModal.astro`). Її заявка має
+`FormID` = `frontend-package` і поле `Package` (напр. `16 уроків — 10 600 грн`) — у кінці payload.
+**Apps Script таблиці заявок** (його немає в репо): після `sheet.appendRow(row);` додати `writePackage(sheet, data);`
+і функцію нижче. Колонку вона шукає за назвою, а якщо її немає — створює після останньої зайнятої:
+
+```js
+function writePackage(sheet, data) {
+  var value = safe(data.Package);
+  if (!value) return;
+  try {
+    var lastCol = sheet.getLastColumn();
+    var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    var col = headers.indexOf("Package") + 1;
+    if (!col) {
+      col = lastCol + 1;
+      if (col > sheet.getMaxColumns()) sheet.insertColumnAfter(lastCol);
+      sheet.getRange(1, col).setValue("Package").setFontWeight("bold");
+    }
+    sheet.getRange(sheet.getLastRow(), col).setValue(value);
+  } catch (err) {
+    console.error(err); // заявка вже записана — не повертаємо помилку на сайт
+  }
+}
+```
+
 ### Власний збір подій (дашборд)
 
 `src/lib/track.ts` надсилає знеособлені події в Cloudflare (`PUBLIC_ITCC_EVENTS_ENDPOINT`; порожньо = вимкнено).

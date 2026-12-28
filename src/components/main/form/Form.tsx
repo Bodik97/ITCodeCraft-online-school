@@ -75,13 +75,15 @@ export default function FormComponent({
 
     // Honeypot input: hidden from users, commonly auto-filled by bots.
     const honeypotRef = useRef<HTMLInputElement>(null);
+    // Обгортка лишається в DOM і під час відправки (сама форма тоді замінена спінером)
+    const rootRef = useRef<HTMLDivElement>(null);
 
     const onSubmit = async (formData: Record<string, any>) => {
         // Bot trap: real users never fill the hidden honeypot. If it's set, silently
         // drop the submission (show success) without touching the lead endpoint.
         if (honeypotRef.current?.value) {
             reset();
-            dispatchFormSuccess();
+            dispatchFormSuccess(crmParams.formId);
             return;
         }
 
@@ -90,6 +92,11 @@ export default function FormComponent({
                 ? (window as { productName?: string }).productName
                 : product_name;
 
+        // Обраний пакет занять: модалка записує його в data-lead-package (sections/academy/PackageModal.astro)
+        const packageName =
+            rootRef.current?.closest('[data-lead-package]')?.getAttribute('data-lead-package') || undefined;
+        const reportFields = packageName ? { ...formData, package: packageName } : formData;
+
         const sendData = buildGoogleSheetLeadPayload({
             course: resolvedProductName || 'Консультація',
             formId: crmParams.formId,
@@ -97,6 +104,7 @@ export default function FormComponent({
             phone: formData.phone ?? '',
             email: formData.email ?? '',
             childAge: formData.childAge ?? formData.child_age,
+            packageName,
         });
 
         window.itccTrack?.(
@@ -104,7 +112,7 @@ export default function FormComponent({
             JSON.stringify({
                 context: crmParams.isModalForm ? 'модалка' : 'блок_на_сайті',
                 course: resolvedProductName,
-                ...formData,
+                ...reportFields,
             }),
             { skipThrottle: true },
         );
@@ -116,7 +124,7 @@ export default function FormComponent({
                 ...sendData,
             };
 
-            void reportLeadSuccess({ formId: crmParams.formId, fields: formData });
+            void reportLeadSuccess({ formId: crmParams.formId, fields: reportFields });
 
             await pushGtmEvent('lead', {
                 phone: mergedData.phone,
@@ -166,7 +174,7 @@ export default function FormComponent({
                     }
                 }
 
-                dispatchFormSuccess();
+                dispatchFormSuccess(crmParams.formId);
 
 
             }
@@ -178,13 +186,13 @@ export default function FormComponent({
 
 
         } catch (error) {
-            reportError(error, { formId: crmParams.formId, fields: formData });
-            dispatchFormError();
+            reportError(error, { formId: crmParams.formId, fields: reportFields });
+            dispatchFormError(crmParams.formId);
         }
     };
 
     return (
-        <div className="relative">
+        <div ref={rootRef} className="relative">
             {!isSubmitting && (
                 <form
                     id={crmParams.formId}

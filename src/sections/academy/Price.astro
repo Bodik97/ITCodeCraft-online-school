@@ -1,6 +1,10 @@
 ---
 import content from "@/data/academy.json";
 const { price } = content;
+
+/** Назва пакета для заявки: «16 уроків — 10 600 грн» */
+const packageName = (pkg: { lessons: string; price: string }) =>
+  `${pkg.lessons} ${price.lessonsLabel} — ${pkg.price} ${price.currency}`;
 ---
 
 <section id="price" class="ac-sec">
@@ -18,7 +22,13 @@ const { price } = content;
           <p class="ac-package-price">{pkg.price} <span>{price.currency}</span></p>
           <p class="ac-package-per">{pkg.perLesson} {price.currency} {price.perLessonLabel}</p>
           <p class:list={["ac-package-saving", !pkg.saving && "is-empty"]}>{pkg.saving || "\u00a0"}</p>
-          <a class:list={["ac-btn ac-package-btn", pkg.badge ? "ac-btn-primary" : "ac-btn-ghost"]} href="#signup">{price.cta}</a>
+          <button
+            type="button"
+            class:list={["ac-btn ac-package-btn", pkg.badge ? "ac-btn-primary" : "ac-btn-ghost"]}
+            data-package-open={packageName(pkg)}
+            data-cta={`${price.cta}: ${pkg.lessons} ${price.lessonsLabel}`}
+            aria-haspopup="dialog"
+          >{price.cta}<span class="sr-only">: {pkg.lessons} {price.lessonsLabel}</span></button>
         </li>
       ))}
     </ul>

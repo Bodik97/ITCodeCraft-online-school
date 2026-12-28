@@ -63,11 +63,13 @@ function initStickyCta(): void {
 }
 
 export function initAcademy(): void {
+  const signupForm = document.querySelector<HTMLElement>("[data-ac-form]");
   initFormFeedback({
     form: "[data-ac-form]",
     success: "[data-ac-success]",
     error: "[data-ac-error]",
     scrollToId: "signup",
+    formId: signupForm?.dataset.acForm,
   });
   initSliders();
   initStickyCta();
