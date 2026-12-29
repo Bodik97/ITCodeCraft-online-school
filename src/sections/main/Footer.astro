@@ -1,8 +1,10 @@
 ---
 import content from "@/data/main.json";
+import review from "@/data/review.json";
 import Logo from "@/components/shared/Logo.astro";
 import { Icon } from "astro-icon/components";
 
+const { invite } = review;
 const currentYear = new Date().getFullYear();
 ---
 
@@ -89,6 +91,21 @@ const currentYear = new Date().getFullYear();
           </li>
         </ul>
       </div>
+    </div>
+
+    <div
+      class="mb-8 flex flex-col items-start gap-4 border-t border-slate-200/70 pt-8 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div>
+        <h3 class="text-ink font-bold font-display mb-2 tracking-wide">{invite.title}</h3>
+        <p class="text-slate-500 text-sm leading-relaxed">{invite.text}</p>
+      </div>
+      <a
+        href={invite.href}
+        class="text-ink inline-flex min-h-11 shrink-0 items-center rounded-lg border border-current px-5 text-sm font-semibold underline-offset-4 hover:underline"
+      >
+        {invite.link}
+      </a>
     </div>
 
     <div

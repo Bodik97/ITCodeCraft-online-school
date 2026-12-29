@@ -1,8 +1,11 @@
 ---
 import content from "@/data/main.json";
+import review from "@/data/review.json";
 import { Icon } from "astro-icon/components";
 
 const f = content.footerSection;
+const { invite } = review;
+const showInvite = !Astro.url.pathname.startsWith("/reviews");
 const currentYear = new Date().getFullYear();
 // Якорі меню існують лише на головній: з інших сторінок ведемо на /#…
 const anchorBase = Astro.url.pathname === "/" ? "" : "/";
@@ -44,6 +47,16 @@ const anchorBase = Astro.url.pathname === "/" ? "" : "/";
       </a>
       <p class="text-sm text-[var(--h-muted)]">{f.workHours}</p>
     </div>
+
+    {showInvite && (
+      <div class="flex flex-col items-start gap-4 border-t border-[var(--h-line)] pt-6 sm:flex-row sm:items-center sm:justify-between md:col-span-3">
+        <div>
+          <h2 class="text-lg font-bold">{invite.title}</h2>
+          <p class="text-[15px] leading-relaxed text-[var(--h-soft)]">{invite.text}</p>
+        </div>
+        <a href={invite.href} class="h-btn h-btn-ghost h-11 shrink-0 px-5 text-sm">{invite.link}</a>
+      </div>
+    )}
 
     <div class="flex flex-col gap-3 border-t border-[var(--h-line)] pt-6 text-sm text-[var(--h-muted)] md:col-span-3 md:flex-row md:items-center md:justify-between">
       <p>© {currentYear} {f.copyrightSuffix}</p>

@@ -777,7 +777,7 @@ body.home-site .modal-success-desc {
 /* Прелоадер (components/shared/Preloader.astro) */
 body.home-site { --pl-bg: var(--h-bg); --pl-ink: var(--h-text); --pl-accent: var(--h-accent); }
 
-/* ── Форма відгуку (/review/) ──────────────────────────────────────── */
+/* ── Форма відгуку (/reviews/) ──────────────────────────────────────── */
 .h-field-label {
   display: block;
   margin-bottom: 0.375rem;
