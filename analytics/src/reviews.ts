@@ -71,7 +71,17 @@ export async function decideReview(
 	return meta.changes > 0;
 }
 
-export async function deleteReview(db: D1Database, id: number): Promise<boolean> {
-	const { meta } = await db.prepare("DELETE FROM reviews WHERE id = ?").bind(id).run();
-	return meta.changes > 0;
+/** Видалення й запис у журнал — одна транзакція. Даних автора журнал не зберігає. */
+export async function deleteReview(db: D1Database, id: number, email: string): Promise<boolean> {
+	const [, deleted] = await db.batch([
+		db
+			.prepare(
+				`INSERT INTO review_deletions
+					(deleted_at, deleted_by, review_id, review_created_at, course, rating, status)
+				 SELECT ?, ?, id, created_at, course, rating, status FROM reviews WHERE id = ?`,
+			)
+			.bind(Date.now(), email, id),
+		db.prepare("DELETE FROM reviews WHERE id = ?").bind(id),
+	]);
+	return deleted.meta.changes > 0;
 }

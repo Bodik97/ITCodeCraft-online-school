@@ -1,21 +1,6 @@
-"use strict";
-/* Перевірка відгуків. Увесь вміст відгуків вставляється як текст, без HTML. */
-const $ = (s) => document.querySelector(s);
-const el = (tag, props = {}, ...kids) => {
-	const n = document.createElement(tag);
-	for (const [k, v] of Object.entries(props)) {
-		if (k === "class") {
-			n.className = v;
-		} else if (k === "text") {
-			n.textContent = v;
-		} else {
-			n.setAttribute(k, v);
-		}
-	}
-	n.append(...kids.filter((c) => c !== null));
-	return n;
-};
+import { $, api, date, drawBadges, el, say } from "/common.js";
 
+/* Перевірка відгуків. Увесь вміст відгуків вставляється як текст, без HTML. */
 const PAGES = {
 	home: "Головна",
 	roblox: "Roblox",
@@ -50,43 +35,6 @@ const STATUSES = {
 let status = "new";
 let ctrl;
 
-const date = (ms) =>
-	new Date(ms).toLocaleString("uk-UA", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-		hour: "2-digit",
-		minute: "2-digit",
-	});
-
-function say(text, isError = false) {
-	$("#message").replaceChildren(
-		...(text ? [el("div", { class: isError ? "banner warn" : "banner", text })] : []),
-	);
-}
-
-async function api(path, options = {}) {
-	let res;
-	try {
-		res = await fetch(path, { credentials: "same-origin", ...options });
-	} catch (error) {
-		if (error.name === "AbortError") {
-			throw error;
-		}
-		throw new Error("Немає зв'язку. Перевірте інтернет і спробуйте ще раз.", { cause: error });
-	}
-	if (res.ok && !res.redirected) {
-		return res.json();
-	}
-	throw new Error(
-		{
-			401: "Сесія завершилась. Оновіть сторінку, щоб увійти знову.",
-			404: "Цей відгук уже видалено. Оновіть сторінку.",
-			503: "Захист входу (Cloudflare Access) не налаштований, тому дані закриті.",
-		}[res.status] || "Не вдалося виконати дію. Спробуйте ще раз за хвилину.",
-	);
-}
-
 function drawTabs(counts = {}) {
 	$("#statuses").replaceChildren(
 		...Object.entries(STATUSES).map(([key, s]) => {
@@ -106,10 +54,6 @@ function drawTabs(counts = {}) {
 			return b;
 		}),
 	);
-	const badge = $("#new-reviews");
-	badge.hidden = !counts.new;
-	badge.textContent = counts.new ?? "";
-	badge.setAttribute("aria-label", `нових: ${counts.new ?? 0}`);
 }
 
 function card(r) {
@@ -256,6 +200,7 @@ async function load() {
 		const { items, counts } = await api(`/api/reviews?status=${status}`, { signal: ctrl.signal });
 		const focused = document.activeElement?.dataset?.status;
 		drawTabs(counts);
+		void drawBadges();
 		if (focused) {
 			$(`[data-status="${focused}"]`).focus();
 		}

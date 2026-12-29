@@ -2,6 +2,7 @@ import { env, exports } from "cloudflare:workers";
 import { expect, it } from "vite-plus/test";
 import schema from "../migrations/0001_events.sql?raw";
 import reviewsSchema from "../migrations/0002_reviews.sql?raw";
+import logsSchema from "../migrations/0003_logs.sql?raw";
 import { aggregateLeads, stage, toIsoDate } from "../src/data.ts";
 import { siteSummary } from "../src/site.ts";
 
@@ -168,7 +169,7 @@ const change = async (body: unknown, method = "POST", origin = "http://localhost
 	).status;
 
 it("менеджер публікує, знімає та видаляє відгук", async () => {
-	await migrate(reviewsSchema);
+	await migrate(reviewsSchema + logsSchema);
 	await env.DB.prepare(
 		`INSERT INTO reviews (id, created_at, name, phone, course, rating, text)
 		 VALUES (1, 1, 'Тест', '+380670000000', 'Roblox', 5, 'Тестовий текст')`,
@@ -193,4 +194,39 @@ it("менеджер публікує, знімає та видаляє відг
 	expect((await list("rejected")).items[0].pages).toEqual([]);
 	expect(await change(null, "DELETE")).toBe(200);
 	expect((await list("rejected")).counts.rejected).toBe(0);
+	expect(await change(null, "DELETE")).toBe(404);
+
+	// Журнал: хто видалив, але без даних автора
+	const journal = await (await exports.default.fetch("http://localhost/api/logs")).text();
+	expect(JSON.parse(journal)).toMatchObject({
+		deletions: [{ review_id: 1, deleted_by: "local-dev", course: "Roblox", status: "rejected" }],
+	});
+	expect(journal).not.toMatch(/Тест|38067/);
+});
+
+const mark = async (body: unknown, origin = "http://localhost", host = "http://localhost") =>
+	(
+		await exports.default.fetch(`${host}/api/forms/1`, {
+			method: "POST",
+			headers: { Origin: origin },
+			body: JSON.stringify(body),
+		})
+	).status;
+const counts = async () => (await exports.default.fetch("http://localhost/api/counts")).json();
+
+it("менеджер позначає збій форми опрацьованим", async () => {
+	await migrate(reviewsSchema + logsSchema);
+	await env.DB.prepare(
+		`INSERT INTO failed_forms (id, created_at, form, path, name, phone)
+		 VALUES (1, 1, 'lead', '/', 'Тест', '+380670000000')`,
+	).run();
+
+	expect((await exports.default.fetch("https://analytics.example.com/api/logs")).status).toBe(503);
+	expect(await mark({ done: true }, "https://evil.example")).toBe(403);
+	expect(await mark({ done: "yes" })).toBe(400);
+	expect(await counts()).toMatchObject({ forms: 1 });
+	expect(await mark({ done: true })).toBe(200);
+	expect(await counts()).toMatchObject({ forms: 0 });
+	expect(await mark({ done: false })).toBe(200);
+	expect(await counts()).toMatchObject({ forms: 1 });
 });

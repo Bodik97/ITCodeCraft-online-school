@@ -3,6 +3,8 @@ import { env, exports } from "cloudflare:workers";
 import { beforeEach, expect, it } from "vite-plus/test";
 import events from "../../migrations/0001_events.sql?raw";
 import reviews from "../../migrations/0002_reviews.sql?raw";
+import logs from "../../migrations/0003_logs.sql?raw";
+import { browserName } from "../src/logs.ts";
 import worker from "../src/index.ts";
 import { cleanBatch, kyivDay, text } from "../src/validate.ts";
 
@@ -21,7 +23,7 @@ function send(body: string, headers: Record<string, string> = {}, method = "POST
 const rows = async () => (await env.DB.prepare("SELECT * FROM events").all()).results;
 
 beforeEach(async () => {
-	const sql = (events + reviews).replaceAll(/--.*$/gm, "");
+	const sql = (events + reviews + logs).replaceAll(/--.*$/gm, "");
 	await env.DB.batch(
 		sql
 			.split(";")
@@ -29,7 +31,9 @@ beforeEach(async () => {
 			.map((s) => env.DB.prepare(s)),
 	);
 	await env.DB.prepare("DELETE FROM events").run();
-	await env.DB.prepare("DELETE FROM reviews").run();
+	await env.DB.batch(
+		["reviews", "failed_forms", "js_errors"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)),
+	);
 });
 
 it("записує події й відповідає сайту дозволом CORS", async () => {
@@ -175,4 +179,69 @@ it("видаляє відхилені відгуки через 90 днів, о�
 	]);
 	await worker.scheduled(createScheduledController({ scheduledTime: new Date() }));
 	expect((await savedReviews()).map((r) => r.status)).toEqual(["rejected", "published"]);
+});
+
+const post = (path: string, data: unknown, headers: Record<string, string> = {}) =>
+	exports.default.fetch(`https://events.example.com${path}`, {
+		method: "POST",
+		headers: {
+			Origin: "https://itcodecraft.tech",
+			"User-Agent": UA,
+			"CF-Connecting-IP": `10.0.1.${++ip}`,
+			...headers,
+		},
+		body: JSON.stringify(data),
+	});
+const all = async (table: string) => (await env.DB.prepare(`SELECT * FROM ${table}`).all()).results;
+const LEAD = {
+	form: "lead",
+	path: "/roblox/?utm=1",
+	name: "Тест",
+	phone: "+38 067 000 00 00",
+	course: "Roblox",
+	reason: "HTTP 500 for a@b.com",
+};
+
+it("зберігає контакти з форми, що не надіслалася, один раз", async () => {
+	expect((await post("/failed-form", LEAD)).status).toBe(204);
+	await post("/failed-form", LEAD);
+	const saved = await all("failed_forms");
+	expect(saved).toHaveLength(1);
+	expect(saved[0]).toMatchObject({
+		path: "/roblox/",
+		phone: "+380670000000",
+		reason: "HTTP 500 for [контакт]",
+		done_at: null,
+	});
+});
+
+it("не приймає збої без контактів, з чужих сайтів і від ботів", async () => {
+	expect((await post("/failed-form", { ...LEAD, phone: "12" })).status).toBe(400);
+	expect((await post("/failed-form", { ...LEAD, form: "x" })).status).toBe(400);
+	expect((await post("/failed-form", LEAD, { Origin: "https://evil.example" })).status).toBe(403);
+	expect((await post("/error", { path: "/" })).status).toBe(400);
+	await post("/error", { path: "/", message: "x" }, { "User-Agent": "Googlebot" });
+	expect(await all("failed_forms")).toHaveLength(0);
+	expect(await all("js_errors")).toHaveLength(0);
+});
+
+it("групує однакові помилки JavaScript і прибирає контакти", async () => {
+	const error = { path: "/?phone=1", message: "Bad value +380670000000", source: "/a.js:1" };
+	await post("/error", error);
+	await post("/error", error);
+	expect(await all("js_errors")).toMatchObject([
+		{ hits: 2, path: "/", message: "Bad value [контакт]", browser: "Safari, iOS" },
+	]);
+	expect(browserName("Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537 Edg/140")).toBe(
+		"Edge, Windows",
+	);
+});
+
+it("видаляє журнали через 90 днів", async () => {
+	await post("/failed-form", LEAD);
+	await post("/error", { path: "/", message: "x" });
+	const later = Date.now() + 91 * 86_400_000;
+	await worker.scheduled(createScheduledController({ scheduledTime: new Date(later) }));
+	expect(await all("failed_forms")).toHaveLength(0);
+	expect(await all("js_errors")).toHaveLength(0);
 });

@@ -440,7 +440,7 @@ details.table summary {
 	gap: 4px 16px;
 	justify-content: space-between;
 }
-.review h2 {
+.review :is(h2, h3) {
 	margin: 0;
 	font-size: 17px;
 }
@@ -533,4 +533,26 @@ details.table summary {
 }
 .error {
 	color: var(--bad);
+}
+
+/* ---------- помилки ---------- */
+.review.done {
+	opacity: 0.75;
+}
+.log th,
+.log td {
+	text-align: left;
+	vertical-align: top;
+}
+.log td:first-child {
+	min-width: 220px;
+	overflow-wrap: anywhere;
+}
+#forms-title:focus {
+	outline: none;
+}
+@media (max-width: 560px) {
+	.tabs {
+		flex-wrap: wrap;
+	}
 }

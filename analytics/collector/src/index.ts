@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { saveFailedForm, saveJsError } from "./logs.ts";
 import { cleanReview, publishedReviews, saveReview } from "./reviews.ts";
 import { cleanBatch, kyivDay } from "./validate.ts";
 
@@ -6,6 +7,7 @@ const MAX_BODY = 16_384;
 const KEEP_DAYS = 396;
 /** Відхилені відгуки містять телефон, тому довго їх не тримаємо. */
 const KEEP_REJECTED_DAYS = 90;
+const KEEP_LOG_DAYS = 90;
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit/i;
 
 function allowedOrigin(request: Request): string | null {
@@ -76,11 +78,46 @@ async function reviews(request: Request, url: URL): Promise<Response> {
 	}
 }
 
+/** POST /failed-form і /error. */
+async function logs(request: Request, isForm: boolean): Promise<Response> {
+	const origin = allowedOrigin(request);
+	if (!origin) {
+		return reply(403);
+	}
+	if (request.method !== "POST") {
+		return reply(405, origin);
+	}
+	const ua = request.headers.get("User-Agent") ?? "bot";
+	if (BOTS.test(ua)) {
+		return reply(204, origin);
+	}
+	const { success } = await (isForm ? env.FORMS_LIMITER : env.LIMITER).limit({
+		key: request.headers.get("CF-Connecting-IP") ?? "local",
+	});
+	if (!success) {
+		return reply(429, origin);
+	}
+	const body = await request.text();
+	if (body.length > MAX_BODY) {
+		return reply(413, origin);
+	}
+	try {
+		const saved = await (isForm ? saveFailedForm(env.DB, body) : saveJsError(env.DB, body, ua));
+		return reply(saved ? 204 : 400, origin);
+	} catch (error) {
+		console.error("logs", error instanceof Error ? error.message : error);
+		return reply(500, origin);
+	}
+}
+
 export default {
 	async fetch(request): Promise<Response> {
 		const url = new URL(request.url);
 		if (url.pathname === "/reviews") {
 			return reviews(request, url);
+		}
+		if (url.pathname === "/failed-form" || url.pathname === "/error") {
+			return logs(request, url.pathname === "/failed-form");
 		}
 		if (url.pathname !== "/e") {
 			return reply(404);
@@ -150,7 +187,10 @@ export default {
 	async scheduled(controller): Promise<void> {
 		const oldest = kyivDay(controller.scheduledTime - KEEP_DAYS * 86_400_000);
 		const rejectedBefore = controller.scheduledTime - KEEP_REJECTED_DAYS * 86_400_000;
+		const logsBefore = controller.scheduledTime - KEEP_LOG_DAYS * 86_400_000;
 		await env.DB.batch([
+			env.DB.prepare("DELETE FROM failed_forms WHERE created_at < ?").bind(logsBefore),
+			env.DB.prepare("DELETE FROM js_errors WHERE last_at < ?").bind(logsBefore),
 			env.DB.prepare("DELETE FROM events WHERE day < ?").bind(oldest),
 			env.DB.prepare("DELETE FROM reviews WHERE status = 'rejected' AND reviewed_at < ?").bind(
 				rejectedBefore,

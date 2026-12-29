@@ -2,6 +2,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import content from "@/data/review.json";
+import { logFailedForm } from "@/lib/errorLog";
+import { reportError } from "@/lib/reportError";
 import { submitReview } from "@/lib/reviews";
 import { reviewSchema, TEXT_MAX, type ReviewFormValues } from "./schema";
 
@@ -48,8 +50,12 @@ export default function ReviewForm({ courses, phone, phoneHref }: Props) {
         website: honeypotRef.current?.value ?? "",
       });
       setStatus("sent");
-    } catch {
+    } catch (error) {
       setStatus("failed");
+      const { name, phone: authorPhone, course, text } = values;
+      // Два незалежні шляхи: якщо не працює сам сервіс прийому, лишається Telegram
+      logFailedForm({ form: "review", name, phone: authorPhone, course, details: text }, error);
+      void reportError(error, { formId: "review", fields: { name, phone: authorPhone, course, text } });
     }
   };
 
