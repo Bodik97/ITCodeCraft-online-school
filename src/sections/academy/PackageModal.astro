@@ -1,5 +1,5 @@
 ---
-// Модалка запису з блоку «Пакети занять». Кнопка [data-package-open="<пакет>"] записує
+// Модалка запису: з пакетів занять, хедера й першого екрана (там пакет порожній). Кнопка [data-package-open="<пакет>"] записує
 // обраний пакет у data-lead-package, звідки його бере Form.tsx під час відправки.
 import Form from "@/components/main/form/Form.tsx";
 import content from "@/data/academy.json";
@@ -13,7 +13,7 @@ const { phone, linkPhone, privacyPolicy } = main.footerSection;
 <div class="ac-modal" data-package-modal={crm.packageFormId} data-lead-package="" data-cta-section="package-modal" aria-hidden="true" inert>
   <div class="ac-modal-panel" role="dialog" aria-modal="true" aria-labelledby="package-modal-title" data-package-panel>
     <h2 id="package-modal-title" class="ac-modal-title">{modal.title}</h2>
-    <p class="ac-modal-package"><span>{modal.packageLabel}</span><b data-package-name></b></p>
+    <p class="ac-modal-package" data-package-row hidden><span>{modal.packageLabel}</span><b data-package-name></b></p>
     <div class="ac-form" data-package-form>
       <p class="ac-text mb-5">{modal.text}</p>
       <Form
@@ -51,23 +51,25 @@ const { phone, linkPhone, privacyPolicy } = main.footerSection;
   if (root && panel) {
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-package-${name}]`);
     const nameEl = part("name");
+    const packageRow = part("row");
     const formBox = part("form");
     const successBox = part("success");
     const errorBox = part("error");
     const closeBtn = part("close");
     let trap: FocusTrap | null = null;
 
-    const open = (packageName: string) => {
+    const open = (packageName: string, source: string) => {
       if (trap) return;
       root.dataset.leadPackage = packageName;
       if (nameEl) nameEl.textContent = packageName;
+      packageRow?.toggleAttribute("hidden", !packageName);
       root.removeAttribute("inert");
       root.setAttribute("aria-hidden", "false");
       trap = trapFocus(panel, root.querySelector<HTMLElement>('input[name="name"]'));
       lockBodyScroll();
 
       document.dispatchEvent(new CustomEvent(MODAL_OPEN_EVENT));
-      const data = { cta_source: `Пакет: ${packageName}`, course: window.productName ?? "" };
+      const data = { cta_source: packageName ? `Пакет: ${packageName}` : source, course: window.productName ?? "" };
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: "registration_modal_open", ...data });
       window.itccTrack?.("registration_modal_open", JSON.stringify(data));
@@ -86,7 +88,7 @@ const { phone, linkPhone, privacyPolicy } = main.footerSection;
     };
 
     document.querySelectorAll<HTMLElement>("[data-package-open]").forEach((btn) => {
-      btn.addEventListener("click", () => open(btn.dataset.packageOpen ?? ""));
+      btn.addEventListener("click", () => open(btn.dataset.packageOpen ?? "", btn.dataset.ctaSource ?? ""));
     });
     closeBtn?.addEventListener("click", close);
     // До гідрації React браузер відправив би форму сам: перезавантаження й контакти в адресі
