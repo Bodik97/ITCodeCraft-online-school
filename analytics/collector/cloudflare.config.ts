@@ -4,7 +4,8 @@ import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
 /**
  * Прийом подій із сайту. Окремий Worker, бо дашборд закритий Cloudflare Access,
- * а події надсилають усі відвідувачі. Тут можна лише записати подію — читати нічого не можна.
+ * а події й відгуки надсилають усі відвідувачі. Прочитати тут можна лише відгуки, які менеджер
+ * уже опублікував, і без телефонів; усе інше — тільки запис.
  */
 export default defineConfig({
 	worker: {
@@ -19,6 +20,8 @@ export default defineConfig({
 		env: {
 			DB: bindings.d1(EVENTS_DB),
 			LIMITER: bindings.rateLimit({ namespace: "4101", simple: { limit: 60, period: 60 } }),
+			// Відгуки: до 5 надсилань на хвилину з однієї адреси
+			REVIEWS_LIMITER: bindings.rateLimit({ namespace: "4102", simple: { limit: 5, period: 60 } }),
 			ALLOWED_ORIGINS: bindings.text("https://itcodecraft.tech,https://www.itcodecraft.tech"),
 		},
 	},

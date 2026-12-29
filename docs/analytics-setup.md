@@ -15,7 +15,7 @@ dataLayer-події, які вже шле сайт (їх підхоплює GTM
 | `cta_click` | `cta_text`, `cta_location`, `cta_href`, `page_group` | усі кнопки/посилання |
 | `lead` | `course`, `form_id`, `conversionId` | Form.tsx (успішна заявка) |
 | `registration_modal_open` | `cta_source`, `course` | Modal.astro |
-| `page_group` (init push) | `main` / `minecraft` / `scratch` / `frontend` | Analytics.astro |
+| `page_group` (init push) | `main` / `minecraft` / `scratch` / `frontend` / `review` | Analytics.astro |
 
 ### Джерело заявки в Google Таблиці
 

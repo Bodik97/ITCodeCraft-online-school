@@ -57,7 +57,7 @@ body.academy-site .ac-h3 { font-size: 19px; font-weight: 600; line-height: 1.3; 
 .ac-chip { padding: 4px 10px; border: 1px solid var(--ac-line-2); border-radius: 8px; background: rgba(255, 255, 255, 0.03); font-family: var(--ac-mono); font-size: 12px; line-height: 1.5; color: var(--ac-soft); }
 
 /* Кнопки */
-.ac-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; font-weight: 600; text-align: center; white-space: nowrap; transition: transform 0.15s ease-out, background-color 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.ac-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; font-weight: 600; text-align: center; white-space: nowrap; transition: transform 0.15s ease-out, background-color 0.2s, border-color 0.2s, box-shadow 0.2s; }
 .ac-btn-primary { background: var(--ac-accent); color: var(--ac-on-accent); box-shadow: 0 10px 30px -12px rgba(var(--ac-accent-rgb), 0.7); }
 .ac-btn-primary:hover { background: var(--ac-accent-hover); transform: translateY(-1px); }
 .ac-btn-ghost { border: 1px solid var(--ac-line-2); background: rgba(255, 255, 255, 0.02); color: var(--ac-ink); }
@@ -69,7 +69,7 @@ body.academy-site .ac-h3 { font-size: 19px; font-weight: 600; line-height: 1.3; 
 .ac-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; }
 .ac-logo { display: flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--ac-display); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 .ac-nav { display: none; gap: 26px; font-size: 15px; font-weight: 500; color: var(--ac-soft); }
-.ac-nav a { display: inline-flex; align-items: center; min-height: 44px; transition: color 0.2s; }
+.ac-nav a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; transition: color 0.2s; }
 .ac-nav a:hover { color: var(--ac-ink); }
 
 /* Hero */
@@ -141,6 +141,27 @@ body.academy-site .ac-h3 { font-size: 19px; font-weight: 600; line-height: 1.3; 
 /* Проєкти */
 .ac-project-card { display: flex; flex-direction: column; overflow: hidden; }
 .ac-shot { position: relative; height: 180px; overflow: hidden; border-bottom: 1px solid var(--ac-line); background: #0d1320; }
+/* Роботи учнів і відгуки батьків */
+.ac-work-shot { aspect-ratio: 16 / 9; height: auto; }
+.ac-work-shot img { width: 100%; height: 100%; object-fit: cover; }
+.ac-work-cover { display: grid; place-items: center; height: 100%; padding: 16px; background: radial-gradient(80% 90% at 80% 10%, rgba(var(--ac-accent-rgb), 0.4), transparent 70%), radial-gradient(70% 90% at 10% 100%, rgba(var(--ac-teal-rgb), 0.25), transparent 70%); font-family: var(--ac-display); font-size: 26px; font-weight: 700; text-align: center; color: var(--ac-ink); }
+.ac-work-author { font-family: var(--ac-mono); font-size: 13px; color: var(--ac-teal); }
+.ac-work-link { min-height: 44px; margin-top: auto; padding: 8px 16px; font-size: 15px; }
+body.academy-site .ac-reviews-title { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.ac-sec-reviews { padding-top: 40px; }
+.ac-review { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+.ac-review blockquote { font-size: 16px; line-height: 1.6; color: var(--ac-soft); }
+.ac-review blockquote { overflow-wrap: anywhere; }
+.ac-review-tail { white-space: nowrap; }
+.ac-review-more { position: relative; padding: 0 1px; font-weight: 700; color: var(--ac-accent-hover); cursor: pointer; }
+/* Зона натискання 44px, яка не впливає на перенос рядків */
+.ac-review-more::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+.ac-review-less { display: flex; align-items: center; min-height: 44px; margin: 4px 0 -8px; font-size: 15px; font-weight: 600; color: var(--ac-accent-hover); cursor: pointer; }
+:is(.ac-review-more, .ac-review-less):hover { color: var(--ac-ink); }
+.ac-review-topic { font-family: var(--ac-display); font-size: 19px; font-weight: 600; }
+.ac-review figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; font-size: 15px; color: var(--ac-muted); }
+.ac-review figcaption b { display: block; font-weight: 600; color: var(--ac-ink); }
+.ac-review-photo { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: rgba(var(--ac-accent-rgb), 0.18); font-family: var(--ac-display); font-size: 20px; font-weight: 600; color: var(--ac-accent-hover); }
 .ac-project-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 18px 20px 20px; }
 .ac-project-meta { display: flex; justify-content: space-between; gap: 8px; font-family: var(--ac-mono); font-size: 12px; color: var(--ac-muted); }
 .ac-tag { padding: 2px 8px; border-radius: 6px; background: rgba(var(--ac-accent-rgb), 0.15); color: #b8c0ff; }
@@ -318,6 +339,10 @@ body.academy-site .ac-footer-title { font-size: 16px; font-weight: 600; letter-s
 @media (max-width: 1080px) {
   .ac-nav { gap: 18px; font-size: 14px; }
 }
+/* Планшет: сім пунктів не вміщаються в рядок — лишаються головні */
+@media (max-width: 959px) {
+  .ac-nav .ac-nav-wide { display: none; }
+}
 
 @keyframes ac-unfold { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes ac-reveal { from { opacity: 0; transform: translateY(24px); } }
@@ -341,3 +366,12 @@ body.academy-site .ac-footer-title { font-size: 16px; font-weight: 600; letter-s
 
 /* Прелоадер (components/shared/Preloader.astro) */
 body.academy-site { --pl-bg: var(--ac-bg); --pl-ink: var(--ac-ink); --pl-accent: var(--ac-accent); }
+/* Найвужчі телефони: логотип і кнопка вміщаються в рядок */
+@media (max-width: 340px) {
+  .ac-header-row { gap: 8px; padding-inline: 12px; }
+}
+/* Телефон: головна кнопка першого екрана — завжди в один рядок */
+@media (max-width: 479px) {
+  .ac-hero-btn { padding-inline: 10px; font-size: clamp(13px, calc((100vw - 72px) / 19.4), 16px); white-space: nowrap; }
+  .ac-hero-btn svg { display: none; }
+}

@@ -4,6 +4,7 @@ import { aggregateLeads } from "./data.ts";
 import type { Row } from "./data.ts";
 import { demoSummary } from "./demo.ts";
 import { ga4Report, parseServiceAccount, sheetRows } from "./google.ts";
+import { decideReview, deleteReview, listReviews, parseDecision } from "./reviews.ts";
 import { siteSummary } from "./site.ts";
 
 const SECURITY_HEADERS = {
@@ -155,19 +156,58 @@ async function summary(url: URL, email: string): Promise<Response> {
 	});
 }
 
+/** /api/reviews — список; /api/reviews/<id> — рішення (POST) або остаточне видалення (DELETE). */
+async function reviews(request: Request, url: URL, email: string): Promise<Response> {
+	if (url.pathname === "/api/reviews") {
+		return request.method === "GET"
+			? json(await listReviews(env.DB, url.searchParams.get("status")))
+			: json({ error: "method_not_allowed" }, 405);
+	}
+	const id = Number(/^\/api\/reviews\/(\d{1,15})$/.exec(url.pathname)?.[1]);
+	if (!id) {
+		return json({ error: "not_found" }, 404);
+	}
+	if (request.method !== "POST" && request.method !== "DELETE") {
+		return json({ error: "method_not_allowed" }, 405);
+	}
+	// Вхід тримається на cookie, тому зміни приймаємо лише зі сторінки самої адмінки (захист від CSRF)
+	if (request.headers.get("Origin") !== url.origin) {
+		return json({ error: "forbidden" }, 403);
+	}
+	let found: boolean;
+	if (request.method === "DELETE") {
+		found = await deleteReview(env.DB, id);
+	} else {
+		const decision = parseDecision(await request.json().catch(() => null));
+		if (!decision) {
+			return json({ error: "invalid" }, 400);
+		}
+		found = await decideReview(env.DB, id, decision, email);
+	}
+	return found ? json({ ok: true }) : json({ error: "not_found" }, 404);
+}
+
 export default {
 	async fetch(request): Promise<Response> {
 		const url = new URL(request.url);
 		if (!url.pathname.startsWith("/api/")) {
 			return new Response("Not found", { status: 404 });
 		}
-		if (request.method !== "GET") {
-			return json({ error: "method_not_allowed" }, 405);
-		}
-
 		const auth = await authorize(request, url);
 		if ("status" in auth) {
 			return auth;
+		}
+
+		if (/^\/api\/reviews(\/|$)/.test(url.pathname)) {
+			try {
+				return await reviews(request, url, auth.email);
+			} catch (error) {
+				console.error("reviews", error instanceof Error ? error.message : error);
+				return json({ error: "internal" }, 500);
+			}
+		}
+		if (request.method !== "GET") {
+			return json({ error: "method_not_allowed" }, 405);
 		}
 
 		if (url.pathname === "/api/me") {

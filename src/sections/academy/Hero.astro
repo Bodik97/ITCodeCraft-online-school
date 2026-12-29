@@ -2,6 +2,8 @@
 import content from "@/data/academy.json";
 
 const { hero } = content;
+// Останнє слово акценту («AI-застосунку») не розривається на дефісі
+const accentCut = hero.titleAccent.lastIndexOf(" ") + 1;
 // Декоративний фрагмент коду: рядки з токенами [клас, текст]
 const code: [string, string][][] = [
   [["k", "import"], ["", " { useState } "], ["k", "from"], ["s", " \"react\""], ["", ";"]],
@@ -28,14 +30,14 @@ const codeHtml = code
         <p class="ac-hero-eyebrow">{hero.eyebrow}</p>
         <h1 class="ac-h1">
           {hero.title.map((line) => <span class="ac-h1-line">{line} </span>)}
-          <span class="ac-h1-line ac-h1-accent">{hero.titleAccent}</span>
+          <span class="ac-h1-line ac-h1-accent">{hero.titleAccent.slice(0, accentCut)}<span class="whitespace-nowrap">{hero.titleAccent.slice(accentCut)}</span></span>
         </h1>
         <p class="ac-hero-sub">{hero.subtitle}</p>
         <div class="ac-hero-cta">
-          <a class="ac-btn ac-btn-primary ac-hero-btn" href="#signup">
+          <button type="button" class="ac-btn ac-btn-primary ac-hero-btn" data-package-open="" data-cta-source="Перший екран" aria-haspopup="dialog">
             {hero.ctaPrimary}
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
-          </a>
+          </button>
           <a class="ac-btn ac-btn-ghost ac-hero-btn" href="#program">{hero.ctaSecondary}</a>
         </div>
         <p class="ac-hero-note">

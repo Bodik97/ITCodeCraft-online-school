@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "admin": "npm --prefix analytics/collector run dev & npm --prefix analytics run dev",
     "build": "astro build",
     "lint": "astro check",
     "preview": "astro preview",

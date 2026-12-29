@@ -1,8 +1,18 @@
 import { env, exports } from "cloudflare:workers";
 import { expect, it } from "vite-plus/test";
 import schema from "../migrations/0001_events.sql?raw";
+import reviewsSchema from "../migrations/0002_reviews.sql?raw";
 import { aggregateLeads, stage, toIsoDate } from "../src/data.ts";
 import { siteSummary } from "../src/site.ts";
+
+const migrate = (sql: string) =>
+	env.DB.batch(
+		sql
+			.replaceAll(/--.*$/gm, "")
+			.split(";")
+			.filter((s) => s.trim())
+			.map((s) => env.DB.prepare(s)),
+	);
 
 it("закриває API без Cloudflare Access на не-локальній адресі", async () => {
 	const res = await exports.default.fetch("https://analytics.example.com/api/summary");
@@ -86,13 +96,7 @@ const add = (sid: string, name: string, path = "/", section = "", label = "", da
 	);
 
 it("рахує візити, шлях до заявки та секції з власних подій", async () => {
-	await env.DB.batch(
-		schema
-			.replaceAll(/--.*$/gm, "")
-			.split(";")
-			.filter((s) => s.trim())
-			.map((s) => env.DB.prepare(s)),
-	);
+	await migrate(schema);
 	await env.DB.batch([
 		add("a", "pageview"),
 		add("a", "pageview", "/roblox/"),
@@ -136,4 +140,57 @@ it("рахує візити, шлях до заявки та секції з в�
 		site: { total: { visits: number } };
 	}>();
 	expect(body).toMatchObject({ demo: false, leads: null, site: { total: { visits: 2 } } });
+});
+
+it("без входу відгуки не прочитати й не змінити", async () => {
+	const url = "https://analytics.example.com/api/reviews";
+	expect((await exports.default.fetch(url)).status).toBe(503);
+	const res = await exports.default.fetch(`${url}/1`, {
+		method: "POST",
+		headers: { Origin: "https://analytics.example.com" },
+		body: JSON.stringify({ status: "published", pages: ["home"] }),
+	});
+	expect(res.status).toBe(503);
+});
+
+const list = async (status: string) =>
+	(await exports.default.fetch(`http://localhost/api/reviews?status=${status}`)).json<{
+		items: Array<{ pages: Array<string>; reviewed_by: string }>;
+		counts: Record<string, number>;
+	}>();
+const change = async (body: unknown, method = "POST", origin = "http://localhost", id = 1) =>
+	(
+		await exports.default.fetch(`http://localhost/api/reviews/${id}`, {
+			method,
+			headers: { Origin: origin },
+			body: method === "POST" ? JSON.stringify(body) : undefined,
+		})
+	).status;
+
+it("менеджер публікує, знімає та видаляє відгук", async () => {
+	await migrate(reviewsSchema);
+	await env.DB.prepare(
+		`INSERT INTO reviews (id, created_at, name, phone, course, rating, text)
+		 VALUES (1, 1, 'Тест', '+380670000000', 'Roblox', 5, 'Тестовий текст')`,
+	).run();
+	const publish = { status: "published", pages: ["home", "roblox"] };
+
+	expect((await list("new")).counts).toEqual({ new: 1, published: 0, rejected: 0 });
+	// Чужий сайт, публікація в нікуди, невідома сторінка чи статус
+	expect(await change(publish, "POST", "https://evil.example")).toBe(403);
+	expect(await change(null, "DELETE", "https://evil.example")).toBe(403);
+	expect(await change({ status: "published", pages: [] })).toBe(400);
+	expect(await change({ status: "published", pages: ["home", "x"] })).toBe(400);
+	expect(await change({ status: "ok" })).toBe(400);
+	expect(await change(publish, "POST", "http://localhost", 99)).toBe(404);
+	expect((await list("new")).counts.new).toBe(1);
+
+	expect(await change(publish)).toBe(200);
+	expect((await list("published")).items).toMatchObject([
+		{ pages: ["home", "roblox"], reviewed_by: "local-dev" },
+	]);
+	expect(await change({ status: "rejected" })).toBe(200);
+	expect((await list("rejected")).items[0].pages).toEqual([]);
+	expect(await change(null, "DELETE")).toBe(200);
+	expect((await list("rejected")).counts.rejected).toBe(0);
 });

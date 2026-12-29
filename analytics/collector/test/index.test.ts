@@ -1,7 +1,8 @@
 import { createScheduledController } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, expect, it } from "vite-plus/test";
-import schema from "../../migrations/0001_events.sql?raw";
+import events from "../../migrations/0001_events.sql?raw";
+import reviews from "../../migrations/0002_reviews.sql?raw";
 import worker from "../src/index.ts";
 import { cleanBatch, kyivDay, text } from "../src/validate.ts";
 
@@ -20,7 +21,7 @@ function send(body: string, headers: Record<string, string> = {}, method = "POST
 const rows = async () => (await env.DB.prepare("SELECT * FROM events").all()).results;
 
 beforeEach(async () => {
-	const sql = schema.replaceAll(/--.*$/gm, "");
+	const sql = (events + reviews).replaceAll(/--.*$/gm, "");
 	await env.DB.batch(
 		sql
 			.split(";")
@@ -28,6 +29,7 @@ beforeEach(async () => {
 			.map((s) => env.DB.prepare(s)),
 	);
 	await env.DB.prepare("DELETE FROM events").run();
+	await env.DB.prepare("DELETE FROM reviews").run();
 });
 
 it("записує події й відповідає сайту дозволом CORS", async () => {
@@ -88,4 +90,89 @@ it("видаляє лише події, старші за 13 місяців", as
 	const left = await rows();
 	expect(left).toHaveLength(1);
 	expect(left[0].sid).toBe(SID);
+});
+
+const REVIEW = {
+	name: "Тест",
+	role: "тестовий підпис",
+	phone: "+38 (067) 000-00-00",
+	course: "Roblox",
+	rating: 5,
+	text: "Тестовий текст відгуку, довший за двадцять символів.",
+	consent: true,
+	website: "",
+};
+let ip = 0;
+const sendReview = (data: unknown, headers: Record<string, string> = {}) =>
+	exports.default.fetch("https://events.example.com/reviews", {
+		method: "POST",
+		headers: {
+			Origin: "https://itcodecraft.tech",
+			"CF-Connecting-IP": `10.0.0.${++ip}`,
+			...headers,
+		},
+		body: JSON.stringify(data),
+	});
+const listReviews = (page: string) =>
+	exports.default.fetch(`https://events.example.com/reviews?page=${page}`, {
+		headers: { Origin: "https://itcodecraft.tech" },
+	});
+const savedReviews = async () => (await env.DB.prepare("SELECT * FROM reviews").all()).results;
+
+it("новий відгук чекає перевірки й не з'являється на сайті", async () => {
+	const res = await sendReview(REVIEW);
+	expect(res.status).toBe(200);
+	expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://itcodecraft.tech");
+	await sendReview(REVIEW); // повтор після обриву зв'язку
+	const saved = await savedReviews();
+	expect(saved).toHaveLength(1);
+	expect(saved[0]).toMatchObject({ status: "new", phone: "+380670000000", pages: "" });
+	expect(await (await listReviews("roblox")).json()).toEqual({ items: [] });
+});
+
+it("на сайт віддає лише опубліковане для цієї сторінки й без телефону", async () => {
+	await sendReview(REVIEW);
+	await env.DB.prepare("UPDATE reviews SET status = 'published', pages = ',home,roblox,'").run();
+	const body = await (await listReviews("roblox")).text();
+	expect(JSON.parse(body)).toMatchObject({ items: [{ name: "Тест", rating: 5 }] });
+	expect(body).not.toContain("38067");
+	expect(body).not.toContain("phone");
+	expect(await (await listReviews("scratch")).json()).toEqual({ items: [] });
+	expect(await (await listReviews("%25")).json()).toEqual({ items: [] });
+});
+
+it("відхиляє неповні відгуки, відгуки без згоди, чужі сайти й спам", async () => {
+	const bad = [
+		{ consent: false },
+		{ phone: "123" },
+		{ rating: 6 },
+		{ rating: "5" },
+		{ text: "коротко" },
+		{ text: "а".repeat(1001) },
+		{ name: "" },
+	];
+	const codes = await Promise.all(
+		bad.map(async (b) => (await sendReview({ ...REVIEW, ...b })).status),
+	);
+	expect(codes).toEqual(bad.map(() => 400));
+	expect((await sendReview(REVIEW, { Origin: "https://evil.example" })).status).toBe(403);
+	// Боту відповідаємо «добре», але нічого не зберігаємо
+	expect((await sendReview({ ...REVIEW, website: "x" })).status).toBe(200);
+	expect(await savedReviews()).toHaveLength(0);
+});
+
+const addReview = (status: string, at: number) =>
+	env.DB.prepare(
+		`INSERT INTO reviews (created_at, name, phone, course, rating, text, status, reviewed_at)
+		 VALUES (0, 'Тест', '+380670000000', 'Roblox', 5, ?, ?, ?)`,
+	).bind(`${status}${at}`, status, at);
+
+it("видаляє відхилені відгуки через 90 днів, опубліковані лишає", async () => {
+	await env.DB.batch([
+		addReview("rejected", 1),
+		addReview("rejected", Date.now()),
+		addReview("published", 1),
+	]);
+	await worker.scheduled(createScheduledController({ scheduledTime: new Date() }));
+	expect((await savedReviews()).map((r) => r.status)).toEqual(["rejected", "published"]);
 });

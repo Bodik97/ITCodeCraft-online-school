@@ -1,0 +1,50 @@
+---
+import ReviewForm from "@/components/review/ReviewForm";
+import main from "@/data/main.json";
+import content from "@/data/review.json";
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import Footer from "@/sections/home/Footer.astro";
+
+// Сторінка для наявних клієнтів: посилання надсилає менеджер, у пошуку її немає
+const runtimeData = {
+  openMenuLabel: main.navigation.openMenuLabel,
+  closeMenuLabel: main.navigation.closeMenuLabel,
+};
+const courses = main.coursesSection.courses.map((course) => course.title);
+const { phone, linkPhone } = main.footerSection;
+---
+
+<HomeLayout
+  lang={content.meta.lang}
+  title={content.meta.title}
+  description={content.meta.description}
+  canonicalUrl={content.meta.canonical}
+  runtimeData={runtimeData}
+  pageGroup="review"
+  noindex
+>
+  <header id="site-header" class="h-header">
+    <div class="h-wrap">
+      <div class="h-header-bar">
+        <a href="/" class="h-logo" aria-label="ITCodeCraft — на головну">
+          <b>IT<span>Code</span>Craft</b>
+          <small>IT SCHOOL · ONLINE</small>
+        </a>
+        <a href="/" class="h-btn h-btn-ghost h-11 px-5 text-sm">{content.backLabel}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="h-wrap pt-10 md:pt-14">
+    <div class="mx-auto flex max-w-[640px] flex-col gap-6">
+      <div class="flex flex-col gap-3">
+        <h1 class="h-title">{content.title}</h1>
+        <p class="h-lead">{content.lead}</p>
+      </div>
+      <div class="h-card relative p-5 sm:p-8">
+        <ReviewForm client:load courses={courses} phone={phone} phoneHref={linkPhone} />
+      </div>
+    </div>
+  </main>
+  <Footer />
+</HomeLayout>

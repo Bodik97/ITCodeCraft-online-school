@@ -16,7 +16,7 @@ const brand = `${content.brand.primary}${content.brand.accent}`;
     </SectionHead>
   </div>
 
-  <div data-scroller class="h-track mt-6">
+  <div data-scroller data-live-reviews="home" class="h-track mt-6">
     {
       section.reviews.map((review) => (
         <figure class="h-card flex w-[88%] shrink-0 flex-col gap-5 p-6 sm:w-[60%] sm:p-7 lg:w-[40%] xl:w-[32%]">
@@ -54,5 +54,27 @@ const brand = `${content.brand.primary}${content.brand.accent}`;
       ))
     }
   </div>
+  <!-- Картка відгуку з адмінки (заповнює lib/liveReviews.ts) -->
+  <template data-review-template>
+    <figure class="h-card flex w-[88%] shrink-0 flex-col gap-5 p-6 sm:w-[60%] sm:p-7 lg:w-[40%] xl:w-[32%]">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div class="flex min-w-0 items-center gap-3">
+          <span data-slot="initial" class="h-solid flex size-13 shrink-0 items-center justify-center rounded-full text-xl font-extrabold" aria-hidden="true"></span>
+          <figcaption class="flex min-w-0 flex-col">
+            <span data-slot="name" class="font-extrabold"></span>
+            <span data-slot="role" class="text-sm text-[var(--h-muted)]"></span>
+          </figcaption>
+        </div>
+        <span data-slot="stars" class="text-sm tracking-widest text-[#c27c00]" role="img"></span>
+      </div>
+      <span class="h-chip self-start"><span>Курс: <span data-slot="course"></span></span></span>
+      <blockquote class="text-[15px] leading-relaxed [overflow-wrap:anywhere] text-[var(--h-soft)]">«<span data-slot="text"></span>»</blockquote>
+    </figure>
+  </template>
   <div data-scroll-pagination class="mt-4 flex items-center justify-center gap-2"></div>
 </section>
+
+<script>
+  import { initLiveReviews } from "@/lib/liveReviews";
+  initLiveReviews();
+</script>

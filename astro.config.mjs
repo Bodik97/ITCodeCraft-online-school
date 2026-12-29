@@ -11,7 +11,7 @@ export default defineConfig({
     // старий URL курсу (реклама, закладки, пошук) → новий
     "/frontend": "/fullstack",
   },
-  integrations: [react(), icon(), sitemap({ filter: (page) => !/\/(oferta|privacy|frontend)\/$/.test(page) })],
+  integrations: [react(), icon(), sitemap({ filter: (page) => !/\/(oferta|privacy|frontend|review)\/$/.test(page) })],
   build: {
     inlineStylesheets: "always",
   },

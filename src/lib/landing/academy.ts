@@ -1,3 +1,4 @@
+import { CARDS_CHANGED_EVENT, initLiveReviews } from "@/lib/liveReviews";
 import { initFormFeedback } from "./formFeedback";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -43,6 +44,7 @@ function initSliders(): void {
       });
     });
     slider.addEventListener("scroll", schedule, { passive: true });
+    slider.addEventListener(CARDS_CHANGED_EVENT, schedule);
     new ResizeObserver(schedule).observe(slider);
     update();
   });
@@ -62,6 +64,24 @@ function initStickyCta(): void {
   ).observe(form);
 }
 
+/** Відгуки: «…» відкриває повний текст, «Згорнути» ховає його назад. */
+function initReviews(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>("[data-review]").forEach((review) => {
+    const more = review.querySelector<HTMLButtonElement>("[data-review-more]");
+    const less = review.querySelector<HTMLButtonElement>("[data-review-less]");
+    const rest = review.querySelector<HTMLElement>("[data-review-rest]");
+    if (!more || !less || !rest) return;
+    const toggle = (open: boolean) => {
+      rest.hidden = !open;
+      more.hidden = open;
+      more.setAttribute("aria-expanded", String(open));
+      (open ? less : more).focus({ preventScroll: true });
+    };
+    more.addEventListener("click", () => toggle(true));
+    less.addEventListener("click", () => toggle(false));
+  });
+}
+
 export function initAcademy(): void {
   const signupForm = document.querySelector<HTMLElement>("[data-ac-form]");
   initFormFeedback({
@@ -72,5 +92,7 @@ export function initAcademy(): void {
     formId: signupForm?.dataset.acForm,
   });
   initSliders();
+  initReviews();
+  initLiveReviews((cards) => cards.forEach((card) => initReviews(card)));
   initStickyCta();
 }

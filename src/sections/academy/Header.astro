@@ -10,8 +10,8 @@ const { brand, header } = content;
       <span>{brand.primary}<span class="ac-accent">{brand.accent}</span></span>
     </a>
     <nav class="ac-nav" aria-label={header.navLabel}>
-      {header.links.map((link) => <a href={`#${link.id}`}>{link.label}</a>)}
+      {header.links.map((link) => <a href={`#${link.id}`} class:list={[link.wideOnly && "ac-nav-wide"]}>{link.label}</a>)}
     </nav>
-    <a class="ac-btn ac-btn-primary ac-btn-sm" href="#signup">{header.ctaLabel}</a>
+    <button type="button" class="ac-btn ac-btn-primary ac-btn-sm" data-package-open="" data-cta-source="Хедер" aria-haspopup="dialog">{header.ctaLabel}</button>
   </div>
 </header>

@@ -1,0 +1,80 @@
+---
+// Реальні роботи учнів і відгуки батьків. Порожні `image` / `url` в academy.json:
+// замість скріншота — обкладинка з назвою, замість фото — ініціал, кнопка не показується.
+import content from "@/data/academy.json";
+import { clipReview } from "@/lib/reviewClip";
+import SliderNav from "./SliderNav.astro";
+
+const { works } = content;
+const reviews = works.reviews.map((r) => ({ ...r, ...clipReview(r.text) }));
+---
+
+<section id="works" class="ac-sec" data-cta-section="works">
+  <div class="ac-wrap">
+    <div class="ac-head">
+      <div>
+        <p class="ac-eyebrow">{works.eyebrow}</p>
+        <h2 class="ac-h2 ac-reveal">{works.title}</h2>
+      </div>
+      <SliderNav prevLabel={works.prevLabel} nextLabel={works.nextLabel} />
+    </div>
+    <div class="ac-slider" role="region" aria-label={works.sliderLabel} tabindex="0">
+      {works.items.map((w) => (
+        <article class="ac-card ac-project-card">
+          <div class="ac-shot ac-work-shot">
+            {w.image
+              ? <img src={w.image} alt={`Головна сторінка проєкту ${w.title}`} width="800" height="450" loading="lazy" decoding="async" />
+              : <div class="ac-work-cover" aria-hidden="true">{w.title}</div>}
+          </div>
+          <div class="ac-project-body">
+            <p class="ac-work-author">{w.author}</p>
+            <h3 class="ac-h3">{w.title}</h3>
+            <p class="ac-text">{w.text}</p>
+            {w.url && (
+              <a class="ac-btn ac-btn-ghost ac-work-link" href={w.url} target="_blank" rel="noopener noreferrer">
+                {works.linkLabel} {w.title}<span class="sr-only"> {works.newTabHint}</span>
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="reviews" class="ac-sec ac-sec-reviews" data-cta-section="reviews">
+  <div class="ac-wrap">
+    <div class="ac-head">
+      <h2 class="ac-h2 ac-reviews-title">{works.reviewsTitle}</h2>
+      <SliderNav prevLabel={works.reviewsPrevLabel} nextLabel={works.reviewsNextLabel} />
+    </div>
+    <div class="ac-slider" role="region" aria-label={works.reviewsSliderLabel} tabindex="0" data-live-reviews="fullstack">
+      {reviews.map((r, i) => (
+        <figure class="ac-card ac-review">
+          <p class="ac-review-topic">{r.topic}</p>
+          <blockquote data-review>
+            {r.rest
+              ? <Fragment>«{r.lead}<span class="ac-review-tail">{r.tail}<button type="button" class="ac-review-more" data-review-more aria-label={works.reviewMoreLabel} aria-expanded="false" aria-controls={`review-rest-${i}`}>…</button></span><span id={`review-rest-${i}`} data-review-rest hidden>{r.rest}»<button type="button" class="ac-review-less" data-review-less>{works.reviewLessLabel}</button></span></Fragment>
+              : <Fragment>«{r.lead}»</Fragment>}
+          </blockquote>
+          <figcaption>
+            {r.image
+              ? <img class="ac-review-photo" src={r.image} alt="" width="52" height="52" loading="lazy" decoding="async" />
+              : <span class="ac-review-photo" aria-hidden="true">{r.name.charAt(0)}</span>}
+            <span><b>{r.name}</b>{r.role}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <!-- Картка відгуку з адмінки (заповнює lib/liveReviews.ts) -->
+    <template data-review-template>
+      <figure class="ac-card ac-review">
+        <blockquote data-review>«<span data-slot="lead"></span><span class="ac-review-tail"><span data-slot="tail"></span><button type="button" class="ac-review-more" data-review-more aria-label={works.reviewMoreLabel} aria-expanded="false">…</button></span><span data-review-rest hidden><span data-slot="rest"></span>»<button type="button" class="ac-review-less" data-review-less>{works.reviewLessLabel}</button></span><span data-review-end>»</span></blockquote>
+        <figcaption>
+          <span class="ac-review-photo" data-slot="initial" aria-hidden="true"></span>
+          <span><b data-slot="name"></b><span data-slot="role"></span></span>
+        </figcaption>
+      </figure>
+    </template>
+  </div>
+</section>
