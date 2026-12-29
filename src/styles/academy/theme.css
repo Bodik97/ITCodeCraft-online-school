@@ -151,6 +151,7 @@ body.academy-site .ac-reviews-title { font-size: 24px; font-weight: 700; line-he
 .ac-sec-reviews { padding-top: 40px; }
 .ac-review { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
 .ac-review blockquote { font-size: 16px; line-height: 1.6; color: var(--ac-soft); }
+.ac-review blockquote { overflow-wrap: anywhere; }
 .ac-review-tail { white-space: nowrap; }
 .ac-review-more { position: relative; padding: 0 1px; font-weight: 700; color: var(--ac-accent-hover); cursor: pointer; }
 /* Зона натискання 44px, яка не впливає на перенос рядків */

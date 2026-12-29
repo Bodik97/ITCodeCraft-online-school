@@ -1,3 +1,4 @@
+import { CARDS_CHANGED_EVENT, initLiveReviews } from "@/lib/liveReviews";
 import { initFormFeedback } from "./formFeedback";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -43,6 +44,7 @@ function initSliders(): void {
       });
     });
     slider.addEventListener("scroll", schedule, { passive: true });
+    slider.addEventListener(CARDS_CHANGED_EVENT, schedule);
     new ResizeObserver(schedule).observe(slider);
     update();
   });
@@ -63,8 +65,8 @@ function initStickyCta(): void {
 }
 
 /** Відгуки: «…» відкриває повний текст, «Згорнути» ховає його назад. */
-function initReviews(): void {
-  document.querySelectorAll<HTMLElement>("[data-review]").forEach((review) => {
+function initReviews(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>("[data-review]").forEach((review) => {
     const more = review.querySelector<HTMLButtonElement>("[data-review-more]");
     const less = review.querySelector<HTMLButtonElement>("[data-review-less]");
     const rest = review.querySelector<HTMLElement>("[data-review-rest]");
@@ -91,5 +93,6 @@ export function initAcademy(): void {
   });
   initSliders();
   initReviews();
+  initLiveReviews((cards) => cards.forEach((card) => initReviews(card)));
   initStickyCta();
 }

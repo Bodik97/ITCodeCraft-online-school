@@ -2,20 +2,11 @@
 // Реальні роботи учнів і відгуки батьків. Порожні `image` / `url` в academy.json:
 // замість скріншота — обкладинка з назвою, замість фото — ініціал, кнопка не показується.
 import content from "@/data/academy.json";
+import { clipReview } from "@/lib/reviewClip";
 import SliderNav from "./SliderNav.astro";
 
 const { works } = content;
-// У картці видно до 145 символів (без розриву слова), решта відкривається кнопкою «…»
-const REVIEW_LIMIT = 145;
-const reviews = works.reviews.map((r) => {
-  if (r.text.length <= REVIEW_LIMIT) return { ...r, lead: r.text, tail: "", rest: "" };
-  const cut = r.text.lastIndexOf(" ", REVIEW_LIMIT);
-  // без розділових знаків і коротких слів (1–2 літери) перед «…»
-  const lead = r.text.slice(0, cut).replace(/([\s.,:;—–-]+\p{L}{1,2})*[\s.,:;—–-]*$/u, "");
-  // останнє слово тримається разом із «…», щоб крапки не переносилися на новий рядок
-  const last = lead.lastIndexOf(" ") + 1;
-  return { ...r, lead: lead.slice(0, last), tail: lead.slice(last), rest: r.text.slice(lead.length) };
-});
+const reviews = works.reviews.map((r) => ({ ...r, ...clipReview(r.text) }));
 ---
 
 <section id="works" class="ac-sec" data-cta-section="works">
@@ -57,7 +48,7 @@ const reviews = works.reviews.map((r) => {
       <h2 class="ac-h2 ac-reviews-title">{works.reviewsTitle}</h2>
       <SliderNav prevLabel={works.reviewsPrevLabel} nextLabel={works.reviewsNextLabel} />
     </div>
-    <div class="ac-slider" role="region" aria-label={works.reviewsSliderLabel} tabindex="0">
+    <div class="ac-slider" role="region" aria-label={works.reviewsSliderLabel} tabindex="0" data-live-reviews="fullstack">
       {reviews.map((r, i) => (
         <figure class="ac-card ac-review">
           <p class="ac-review-topic">{r.topic}</p>
@@ -75,5 +66,15 @@ const reviews = works.reviews.map((r) => {
         </figure>
       ))}
     </div>
+    <!-- Картка відгуку з адмінки (заповнює lib/liveReviews.ts) -->
+    <template data-review-template>
+      <figure class="ac-card ac-review">
+        <blockquote data-review>«<span data-slot="lead"></span><span class="ac-review-tail"><span data-slot="tail"></span><button type="button" class="ac-review-more" data-review-more aria-label={works.reviewMoreLabel} aria-expanded="false">…</button></span><span data-review-rest hidden><span data-slot="rest"></span>»<button type="button" class="ac-review-less" data-review-less>{works.reviewLessLabel}</button></span><span data-review-end>»</span></blockquote>
+        <figcaption>
+          <span class="ac-review-photo" data-slot="initial" aria-hidden="true"></span>
+          <span><b data-slot="name"></b><span data-slot="role"></span></span>
+        </figcaption>
+      </figure>
+    </template>
   </div>
 </section>

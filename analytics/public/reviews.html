@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uk">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Відгуки · адмінка ITCodeCraft</title>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101522'/%3E%3Cpath d='M8 22V14M14 22V10M20 22v-6M26 22V8' stroke='%237887ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+		/>
+		<link rel="stylesheet" href="/admin.css" />
+	</head>
+	<body>
+		<header>
+			<h1>ITCodeCraft <span>· відгуки</span></h1>
+			<nav class="tabs" aria-label="Розділи адмінки">
+				<a href="/">Аналітика</a>
+				<a href="/reviews" aria-current="page"
+					>Відгуки <span class="badge" id="new-reviews" hidden></span
+				></a>
+			</nav>
+		</header>
+		<main>
+			<div class="seg pages" id="statuses" role="group" aria-label="Які відгуки показати"></div>
+			<p class="muted" id="hint" style="margin: 0"></p>
+			<div id="message" role="status"></div>
+			<div class="reviews" id="list"></div>
+		</main>
+		<script src="/reviews.js"></script>
+	</body>
+</html>

@@ -1,3 +1,5 @@
+import { CARDS_CHANGED_EVENT } from "@/lib/liveReviews";
+
 // Shared scroll-snap carousel: arrow buttons + mouse drag-to-scroll.
 // Touch keeps native swipe. Used by every `[data-scroller]` on the page
 // (Courses, Reviews, …) so the wiring lives in one place.
@@ -38,7 +40,7 @@ function initCarousel(scroller: HTMLElement): void {
   let bullets: HTMLElement[] = [];
 
   if (pagination) {
-    const cards = scroller.querySelectorAll(":scope > *");
+    let cards = scroller.querySelectorAll(":scope > *");
 
     // Read border colors from cards to match bullet colors
     const getCardColorClass = (card: Element) => {
@@ -48,21 +50,26 @@ function initCarousel(scroller: HTMLElement): void {
       return "color-cyan"; // fallback
     };
 
-    // Create bullet for each card
-    cards.forEach((card, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `scroll-bullet ${getCardColorClass(card)}`;
-      btn.setAttribute("aria-label", `Слайд ${i + 1} з ${cards.length}`);
-      btn.addEventListener("click", () => {
-        scroller.scrollTo({
-          left: (cards[i] as HTMLElement).offsetLeft - scroller.offsetLeft,
-          behavior: "smooth",
+    // Create bullet for each card (again when published reviews are added)
+    const buildBullets = () => {
+      cards = scroller.querySelectorAll(":scope > *");
+      pagination.replaceChildren();
+      bullets = [];
+      cards.forEach((card, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `scroll-bullet ${getCardColorClass(card)}`;
+        btn.setAttribute("aria-label", `Слайд ${i + 1} з ${cards.length}`);
+        btn.addEventListener("click", () => {
+          scroller.scrollTo({
+            left: (cards[i] as HTMLElement).offsetLeft - scroller.offsetLeft,
+            behavior: "smooth",
+          });
         });
+        pagination.appendChild(btn);
+        bullets.push(btn);
       });
-      pagination.appendChild(btn);
-      bullets.push(btn);
-    });
+    };
 
     const updateBullets = () => {
       if (!bullets.length) return;
@@ -97,6 +104,11 @@ function initCarousel(scroller: HTMLElement): void {
 
     scroller.addEventListener("scroll", updateBullets, { passive: true });
     window.addEventListener("resize", updateBullets, { passive: true });
+    scroller.addEventListener(CARDS_CHANGED_EVENT, () => {
+      buildBullets();
+      updateBullets();
+    });
+    buildBullets();
     updateBullets();
   }
 
@@ -110,6 +122,7 @@ function initCarousel(scroller: HTMLElement): void {
   });
 
   scroller.addEventListener("scroll", updateArrowState, { passive: true });
+  scroller.addEventListener(CARDS_CHANGED_EVENT, updateArrowState);
   window.addEventListener("resize", updateArrowState, { passive: true });
   // Layout may settle after fonts/images — refresh once more on next frame
   requestAnimationFrame(updateArrowState);

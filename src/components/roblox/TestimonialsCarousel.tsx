@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchReviews } from "@/lib/reviews";
 
 type Testimonial = {
   initials: string;
@@ -15,8 +16,27 @@ type Props = {
   items: Testimonial[];
 };
 
-export default function TestimonialsCarousel({ items }: Props) {
+const LIVE_LIMIT = 4;
+
+export default function TestimonialsCarousel({ items: initialItems }: Props) {
+  const [items, setItems] = useState(initialItems);
   const [index, setIndex] = useState(0);
+
+  // Відгуки, опубліковані в адмінці. Якщо відгук уже гортали — лишаємо відкритим той самий
+  useEffect(() => {
+    void fetchReviews("roblox", LIVE_LIMIT).then((reviews) => {
+      if (!reviews.length) return;
+      const live = reviews.map((r) => ({
+        initials: r.name.charAt(0),
+        name: r.name,
+        sub: r.role,
+        course: r.course,
+        text: r.text,
+      }));
+      setItems([...live, ...initialItems]);
+      setIndex((i) => (i === 0 ? 0 : i + live.length));
+    });
+  }, [initialItems]);
 
   const next = () => setIndex((i) => (i + 1) % items.length);
   const prev = () => setIndex((i) => (i - 1 + items.length) % items.length);
@@ -42,7 +62,13 @@ export default function TestimonialsCarousel({ items }: Props) {
                 ? "border-[#6366F1] scale-110 shadow-lg shadow-indigo-100" 
                 : "border-[#C7D2FE] opacity-70 hover:opacity-100"}
             `}>
-              <img src={t.image} alt="" className="w-full h-full object-cover" />
+              {t.image ? (
+                <img src={t.image} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <span className="flex w-full h-full items-center justify-center bg-[#4f46e5] text-white text-lg font-bold" aria-hidden="true">
+                  {t.initials}
+                </span>
+              )}
             </div>
             
             <div className={`
@@ -77,12 +103,12 @@ export default function TestimonialsCarousel({ items }: Props) {
           </div>
 
           {/* Текст відгуку */}
-          <p className="text-slate-700 text-sm sm:text-base md:text-2xl leading-relaxed italic mb-8 md:mb-10 text-left">
+          <p className="text-slate-700 text-sm sm:text-base md:text-2xl leading-relaxed italic mb-8 md:mb-10 text-left [overflow-wrap:anywhere]">
             «{items[index].text}»
           </p>
 
           {/* Блок результату */}
-          <div className="bg-[#00B06F]/5 border border-[#00B06F]/10 rounded-xl md:rounded-2xl p-4 md:p-6 mb-8">
+          {items[index].highlight && <div className="bg-[#00B06F]/5 border border-[#00B06F]/10 rounded-xl md:rounded-2xl p-4 md:p-6 mb-8">
             <div className="flex items-start gap-3 md:gap-4 text-left">
               <span className="text-xl md:text-2xl">🚀</span>
               <div>
@@ -92,7 +118,7 @@ export default function TestimonialsCarousel({ items }: Props) {
                 </p>
               </div>
             </div>
-          </div>
+          </div>}
         </div>
 
         {/* 3. НАВІГАЦІЯ (Стрілки та CTA) */}

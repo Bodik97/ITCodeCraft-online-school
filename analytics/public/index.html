@@ -4,405 +4,20 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex, nofollow" />
-		<title>Аналітика · ITCodeCraft</title>
+		<title>Аналітика · адмінка ITCodeCraft</title>
 		<link
 			rel="icon"
 			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101522'/%3E%3Cpath d='M8 22V14M14 22V10M20 22v-6M26 22V8' stroke='%237887ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
 		/>
-		<style>
-			:root {
-				--bg: #101522;
-				--surface: #1b2435;
-				--surface-2: #222d42;
-				--line: #2c3850;
-				--grid: #27324a;
-				--ink: #f2f4f8;
-				--soft: #c9d0de;
-				--muted: #9aa5ba;
-				--accent: #7887ff;
-				--accent-2: #93a0ff;
-				--teal: #35c9b5;
-				--warn: #f2b84b;
-				--bad: #ff7a7a;
-				font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-				color-scheme: dark;
-			}
-			* {
-				box-sizing: border-box;
-			}
-			body {
-				margin: 0;
-				background: var(--bg);
-				color: var(--ink);
-				font-size: 14px;
-				line-height: 1.45;
-			}
-			header {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 12px 24px;
-				align-items: center;
-				justify-content: space-between;
-				padding: 20px clamp(16px, 3vw, 40px);
-				border-bottom: 1px solid var(--line);
-			}
-			h1 {
-				font-size: 20px;
-				margin: 0;
-				font-weight: 700;
-				letter-spacing: -0.01em;
-			}
-			h1 span {
-				color: var(--muted);
-				font-weight: 500;
-			}
-			.who {
-				color: var(--muted);
-				font-size: 13px;
-			}
-			main {
-				padding: 20px clamp(16px, 3vw, 40px) 48px;
-				display: grid;
-				gap: 20px;
-				max-width: 1440px;
-				margin: 0 auto;
-			}
-			.filters {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 8px;
-				align-items: center;
-			}
-			.seg {
-				display: inline-flex;
-				background: var(--surface);
-				border: 1px solid var(--line);
-				border-radius: 10px;
-				padding: 3px;
-			}
-			.seg button {
-				all: unset;
-				cursor: pointer;
-				padding: 8px 14px;
-				border-radius: 7px;
-				color: var(--soft);
-				font-weight: 500;
-				min-height: 20px;
-			}
-			.seg button[aria-pressed="true"] {
-				background: var(--accent);
-				color: #0b1020;
-				font-weight: 700;
-			}
-			.seg button:hover:not([aria-pressed="true"]) {
-				background: var(--surface-2);
-			}
-			.filters label {
-				display: inline-flex;
-				gap: 6px;
-				align-items: center;
-				color: var(--muted);
-			}
-			input[type="date"] {
-				background: var(--surface);
-				border: 1px solid var(--line);
-				color: var(--ink);
-				border-radius: 8px;
-				padding: 8px 10px;
-				font: inherit;
-			}
-			:focus-visible {
-				outline: 2px solid var(--accent-2);
-				outline-offset: 2px;
-			}
-			.banner {
-				border: 1px solid var(--line);
-				background: var(--surface);
-				border-radius: 12px;
-				padding: 12px 16px;
-				color: var(--soft);
-			}
-			.banner.warn {
-				border-color: #6b5a2c;
-				background: #2a2617;
-			}
-			.banner b {
-				color: var(--ink);
-			}
-			.kpis {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-				gap: 12px;
-			}
-			.kpi {
-				background: var(--surface);
-				border: 1px solid var(--line);
-				border-radius: 14px;
-				padding: 16px;
-			}
-			.kpi dt {
-				color: var(--muted);
-				font-size: 12px;
-				font-weight: 600;
-				text-transform: uppercase;
-				letter-spacing: 0.04em;
-			}
-			.kpi dd {
-				margin: 6px 0 0;
-				font-size: 28px;
-				font-weight: 700;
-				letter-spacing: -0.02em;
-				font-variant-numeric: tabular-nums;
-			}
-			.kpi small {
-				display: block;
-				color: var(--muted);
-				font-size: 12px;
-				margin-top: 2px;
-			}
-			.grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-				gap: 16px;
-			}
-			.card {
-				background: var(--surface);
-				border: 1px solid var(--line);
-				border-radius: 14px;
-				padding: 16px 16px 12px;
-				min-width: 0;
-			}
-			.block {
-				display: grid;
-				gap: 16px;
-				min-width: 0;
-			}
-			.block + .block {
-				margin-top: 20px;
-			}
-			[hidden] {
-				display: none !important;
-			}
-			.block-head h2 {
-				font-size: 18px;
-				margin: 0;
-			}
-			.block-head p {
-				margin: 2px 0 0;
-				color: var(--muted);
-			}
-			.pages {
-				flex-wrap: wrap;
-				justify-self: start;
-			}
-			.scope {
-				margin: 8px 0 0;
-				font-size: 16px;
-			}
-			.link {
-				all: unset;
-				cursor: pointer;
-				color: var(--accent-2);
-				text-decoration: underline;
-				text-underline-offset: 3px;
-				padding: 4px 0;
-			}
-			.link:focus-visible,
-			.seg button:focus-visible {
-				outline: 2px solid var(--accent-2);
-				outline-offset: 2px;
-			}
-			tr.on td {
-				background: var(--surface-2);
-			}
-			.pick {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 8px;
-				align-items: center;
-				color: var(--muted);
-				margin-bottom: 12px;
-			}
-			select {
-				background: var(--surface-2);
-				border: 1px solid var(--line);
-				color: var(--ink);
-				border-radius: 8px;
-				padding: 8px 10px;
-				font: inherit;
-				min-height: 40px;
-			}
-			.card h3 {
-				font-size: 15px;
-				margin: 0 0 2px;
-				font-weight: 650;
-			}
-			.card p.sub {
-				margin: 0 0 12px;
-				color: var(--muted);
-				font-size: 12.5px;
-			}
-			.chart {
-				position: relative;
-			}
-			.chart svg {
-				display: block;
-				width: 100%;
-				height: auto;
-				overflow: visible;
-			}
-			.axis text {
-				fill: var(--muted);
-				font-size: 11px;
-			}
-			.gridline {
-				stroke: var(--grid);
-				stroke-width: 1;
-			}
-			.tip {
-				position: absolute;
-				pointer-events: none;
-				background: #0b1020;
-				border: 1px solid var(--line);
-				border-radius: 8px;
-				padding: 8px 10px;
-				font-size: 12px;
-				white-space: nowrap;
-				opacity: 0;
-				transform: translate(-50%, -110%);
-				transition: opacity 0.1s;
-			}
-			.tip strong {
-				font-size: 14px;
-				display: block;
-			}
-			.tip span {
-				color: var(--muted);
-			}
-			.bars {
-				display: grid;
-				gap: 6px;
-			}
-			.bar {
-				display: grid;
-				grid-template-columns: minmax(90px, 38%) 1fr auto;
-				gap: 10px;
-				align-items: center;
-				padding: 3px 4px;
-				border-radius: 6px;
-			}
-			.bar:hover,
-			.bar:focus-visible {
-				background: var(--surface-2);
-			}
-			.bar .name {
-				overflow: hidden;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-				color: var(--soft);
-			}
-			.bar .track {
-				height: 12px;
-				position: relative;
-			}
-			.bar .fill {
-				position: absolute;
-				inset: 0 auto 0 0;
-				background: var(--accent);
-				border-radius: 0 4px 4px 0;
-				min-width: 2px;
-			}
-			.bar .val {
-				font-variant-numeric: tabular-nums;
-				font-weight: 600;
-				min-width: 3ch;
-				text-align: right;
-			}
-			.bar .extra {
-				color: var(--muted);
-				font-weight: 400;
-				margin-left: 6px;
-				font-size: 12px;
-			}
-			.funnel .bar {
-				grid-template-columns: minmax(110px, 30%) 1fr auto;
-			}
-			table {
-				width: 100%;
-				border-collapse: collapse;
-				font-variant-numeric: tabular-nums;
-			}
-			th,
-			td {
-				padding: 8px 10px;
-				text-align: right;
-				border-bottom: 1px solid var(--line);
-				white-space: nowrap;
-			}
-			th:first-child,
-			td:first-child {
-				text-align: left;
-				white-space: normal;
-			}
-			th {
-				color: var(--muted);
-				font-weight: 600;
-				font-size: 12px;
-			}
-			.table-wrap {
-				overflow-x: auto;
-			}
-			details.table summary {
-				cursor: pointer;
-				color: var(--muted);
-				font-size: 12.5px;
-				margin-top: 8px;
-				padding: 6px 0;
-			}
-			.empty {
-				color: var(--muted);
-				padding: 16px 0;
-			}
-			.loading main {
-				opacity: 0.55;
-				transition: opacity 0.2s;
-			}
-			.muted {
-				color: var(--muted);
-			}
-			@media (prefers-reduced-motion: reduce) {
-				* {
-					transition: none !important;
-				}
-			}
-			@media (max-width: 560px) {
-				.kpis {
-					grid-template-columns: 1fr 1fr;
-				}
-				.kpi dd {
-					font-size: 22px;
-				}
-				.bar,
-				.funnel .bar {
-					grid-template-columns: 1fr auto;
-					gap: 2px 10px;
-				}
-				.bar .name {
-					white-space: normal;
-				}
-				.bar .track {
-					grid-row: 2;
-					grid-column: 1 / -1;
-				}
-				.seg button {
-					padding: 10px 12px;
-				}
-			}
-		</style>
+		<link rel="stylesheet" href="/admin.css" />
 	</head>
 	<body class="loading">
 		<header>
 			<h1>ITCodeCraft <span>· аналітика</span></h1>
+			<nav class="tabs" aria-label="Розділи адмінки">
+				<a href="/" aria-current="page">Аналітика</a>
+				<a href="/reviews">Відгуки <span class="badge" id="new-reviews" hidden></span></a>
+			</nav>
 			<div class="who" id="who"></div>
 		</header>
 		<main>
@@ -1065,6 +680,7 @@
 				"/fullstack/": "Full-Stack",
 				"/oferta/": "Оферта",
 				"/privacy/": "Політика",
+				"/review/": "Залишити відгук",
 			};
 			let page = "";
 			function setPage(p) {
@@ -1268,6 +884,17 @@
 				}),
 			);
 			setPreset(30);
+
+			// Скільки відгуків чекає перевірки; якщо не вдалося дізнатися — просто без числа
+			fetch("/api/reviews", { credentials: "same-origin" })
+				.then((res) => (res.ok ? res.json() : null))
+				.then((data) => {
+					const n = data?.counts.new ?? 0;
+					$("#new-reviews").hidden = !n;
+					$("#new-reviews").textContent = n;
+					$("#new-reviews").setAttribute("aria-label", `нових: ${n}`);
+				})
+				.catch(() => {});
 		</script>
 	</body>
 </html>

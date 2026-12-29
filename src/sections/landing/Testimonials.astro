@@ -32,6 +32,7 @@ const quoteClass =
     : prefix === "sc"
       ? "text-[#4b4560] leading-relaxed"
       : "text-[#374151] leading-relaxed";
+const page = { mc: "minecraft", sc: "scratch", fe: "fullstack" }[prefix];
 const roleClass =
   prefix === "sc" ? "text-xs text-[#897f9e]" : `text-xs ${t.mutedSoft}`;
 ---
@@ -44,7 +45,7 @@ const roleClass =
         {testimonials.title}
       </h2>
     </div>
-    <div class="grid md:grid-cols-2 gap-6">
+    <div class="grid md:grid-cols-2 gap-6" data-live-reviews={page} data-live-limit="4">
       {
         testimonials.items.map((item, i) => (
           <figure class={`${prefix}-reveal ${prefix}-lift ${t.cardClass} p-6`}>
@@ -76,5 +77,29 @@ const roleClass =
         ))
       }
     </div>
+    <!-- Картка відгуку з адмінки (заповнює lib/liveReviews.ts) -->
+    <template data-review-template>
+      <figure class={`${prefix}-lift ${t.cardClass} p-6`}>
+        <div class="flex items-center gap-3 mb-4">
+          <span
+            data-slot="initial"
+            aria-hidden="true"
+            class={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white font-bold ${t.avatarGradient ?? ""}`}
+            style={prefix === "sc" && t.avatarColors ? `background:${t.avatarColors[0]}` : undefined}
+          ></span>
+          <figcaption class="min-w-0">
+            <div data-slot="name" class="font-bold leading-tight"></div>
+            <div data-slot="role" class={roleClass}></div>
+          </figcaption>
+        </div>
+        <p class={`${quoteClass} [overflow-wrap:anywhere]`}>“<span data-slot="text"></span>”</p>
+        <div data-slot="stars" class="mt-3" style={`color:${t.star}`} role="img"></div>
+      </figure>
+    </template>
   </div>
 </section>
+
+<script>
+  import { initLiveReviews } from "@/lib/liveReviews";
+  initLiveReviews();
+</script>

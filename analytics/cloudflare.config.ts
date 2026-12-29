@@ -3,7 +3,7 @@ import { EVENTS_DB } from "./database.ts";
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
 /**
- * Приватний дашборд аналітики ITCodeCraft.
+ * Приватна адмінка ITCodeCraft: аналітика й перевірка відгуків.
  * Усі ідентифікатори й ключі — секрети (репозиторій публічний):
  *   ACCESS_TEAM_DOMAIN  напр. itcodecraft.cloudflareaccess.com
  *   ACCESS_AUD          Application Audience (AUD) Tag застосунку Access
@@ -31,7 +31,8 @@ export default defineConfig({
 			issues: { enabled: true },
 		},
 		env: {
-			// Події сайту: пише Worker itcodecraft-events (папка collector/), тут лише читання
+			// Події й нові відгуки пише Worker itcodecraft-events (папка collector/);
+			// тут події лише читаються, а відгуки ще й публікуються, відхиляються та видаляються
 			DB: bindings.d1(EVENTS_DB),
 			LEADS_SHEET: bindings.text("Заявки"),
 			SPEND_SHEET: bindings.text("Витрати"),
