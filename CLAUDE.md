@@ -32,7 +32,7 @@ react-hook-form + zod 4 · intl-tel-input/libphonenumber-js · zustand · astro-
 | Контент (усі тексти, meta) | `src/data/{main,roblox,minecraft,scratch,frontend}.json` |
 | Стилі | `src/styles/global.css` (Tailwind + базові токени), `home/home.css` (тема головної, `body.home-site`, префікс `h-`), `{roblox,minecraft,scratch,frontend}/theme.css` (префікси `rb-`/`mc-`/`sc-`/`fe-`) |
 | Форми/ліди | `src/lib/formSubmit.ts`, `formEvents.ts`, `reportError.ts`, `zod-validations.ts`, `components/*/form/schema.ts` |
-| Відгуки з адмінки | форма `src/pages/review.astro` + `components/review/`, показ — `src/lib/{reviews,liveReviews}.ts`; сервер і адмінка — `analytics/` (README там) |
+| Відгуки з адмінки | форма `src/pages/reviews.astro` + `components/review/`, показ — `src/lib/{reviews,liveReviews}.ts`; сервер і адмінка — `analytics/` (README там) |
 | Аналітика | `components/shared/Analytics.astro`, `GoogleAdsConversion.astro`, `ItccTrack.astro`; чекліст — `docs/analytics-setup.md` |
 | Утиліти | `src/lib/*` (dialogFocus, scrollLock, assets, landing/*) |
 | Картинки | `public/assets/**` (статичні, webp), `src/assets/**` (через `astro:assets`) |

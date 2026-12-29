@@ -1,5 +1,5 @@
 /**
- * Відгуки клієнтів: форма /review/ → Worker `itcodecraft-events` (analytics/collector) → адмінка.
+ * Відгуки клієнтів: форма /reviews/ → Worker `itcodecraft-events` (analytics/collector) → адмінка.
  * На сайт повертаються лише ті, які менеджер перевірив і опублікував (без телефону).
  * Без PUBLIC_ITCC_EVENTS_ENDPOINT показуються тільки відгуки з src/data/*.json.
  */

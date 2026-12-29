@@ -24,6 +24,9 @@ export default function ReviewForm({ courses, phone, phoneHref }: Props) {
     defaultValues: { name: "", role: "", phone: "", course: "", text: "", consent: false },
   });
   const [status, setStatus] = useState<"idle" | "sent" | "failed">("idle");
+  // До завантаження скрипта браузер надіслав би форму сам — із телефоном в адресі сторінки
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
   const rating = Number(watch("rating") ?? 0);
@@ -76,7 +79,7 @@ export default function ReviewForm({ courses, phone, phoneHref }: Props) {
     );
 
   return (
-    <form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit(onSubmit)}>
+    <form className="flex flex-col gap-5" method="post" noValidate onSubmit={handleSubmit(onSubmit)}>
       <input
         ref={honeypotRef}
         type="text"
@@ -165,7 +168,7 @@ export default function ReviewForm({ courses, phone, phoneHref }: Props) {
         )}
       </div>
 
-      <button type="submit" disabled={isSubmitting} className="h-btn h-btn-primary h-13 w-full disabled:opacity-60">
+      <button type="submit" disabled={!ready || isSubmitting} className="h-btn h-btn-primary h-13 w-full disabled:opacity-60">
         {isSubmitting ? t.submitting : t.submit}
       </button>
     </form>

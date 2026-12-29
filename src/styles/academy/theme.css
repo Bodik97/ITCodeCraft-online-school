@@ -302,6 +302,10 @@ body.academy-site .ac-footer-title { font-size: 16px; font-weight: 600; letter-s
 .ac-footer-list { margin-top: 6px; font-size: 15px; }
 .ac-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ac-soft); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 4px; transition: color 0.2s; }
 .ac-footer a:hover { color: var(--ac-ink); text-decoration-color: currentColor; }
+.ac-footer-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--ac-line); }
+.ac-footer-invite p { margin-top: 6px; font-size: 15px; line-height: 1.6; color: var(--ac-soft); }
+.ac-footer .ac-footer-invite a { padding: 0 20px; border: 1px solid currentColor; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ac-ink); text-decoration: none; }
+.ac-footer .ac-footer-invite a:hover { text-decoration: underline; }
 .ac-footer-copy { margin-top: 32px; padding: 20px 72px 0 0; border-top: 1px solid var(--ac-line); font-size: 13px; line-height: 1.6; color: var(--ac-muted); }
 .ac-sticky { position: fixed; inset: auto 0 0; z-index: 45; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ac-line); background: rgba(16, 21, 34, 0.94); backdrop-filter: blur(10px); transition: transform 0.25s ease-out, visibility 0.25s; }
 .ac-sticky.is-hidden { transform: translateY(110%); visibility: hidden; }

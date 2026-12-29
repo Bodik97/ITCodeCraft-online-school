@@ -3,7 +3,13 @@
     "lang": "uk",
     "title": "Залишити відгук — ITCodeCraft",
     "description": "Розкажіть, як вашій дитині навчається в онлайн-школі програмування ITCodeCraft. Після перевірки ми опублікуємо ваш відгук на сайті школи.",
-    "canonical": "https://itcodecraft.tech/review/"
+    "canonical": "https://itcodecraft.tech/reviews/"
+  },
+  "invite": {
+    "title": "Навчаєтеся в нас?",
+    "text": "Залиште відгук — ми будемо раді вашому зворотному зв'язку.",
+    "link": "Залишити відгук",
+    "href": "/reviews/"
   },
   "backLabel": "На головну",
   "title": "Поділіться враженнями про навчання",

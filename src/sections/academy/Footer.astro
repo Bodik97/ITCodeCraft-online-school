@@ -1,8 +1,10 @@
 ---
 import content from "@/data/academy.json";
 import main from "@/data/main.json";
+import review from "@/data/review.json";
 const { brand, footer } = content;
 const { phone, linkPhone, email, showSocialLinks, socialLinks, copyrightSuffix } = main.footerSection;
+const { invite } = review;
 const year = new Date().getFullYear();
 ---
 
@@ -46,6 +48,13 @@ const year = new Date().getFullYear();
         </ul>
       </nav>}
     </div>
+    <section class="ac-footer-invite" aria-labelledby="ac-footer-invite">
+      <div>
+        <h2 id="ac-footer-invite" class="ac-footer-title">{invite.title}</h2>
+        <p>{invite.text}</p>
+      </div>
+      <a href={invite.href}>{invite.link}</a>
+    </section>
     <p class="ac-footer-copy">© {year} {copyrightSuffix}</p>
   </div>
 </footer>
