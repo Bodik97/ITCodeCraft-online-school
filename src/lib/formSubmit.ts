@@ -1,3 +1,4 @@
+import { logFailedForm } from "./errorLog";
 import { track } from "./track";
 import { getLeadAttribution, type LeadAttribution } from "./attribution";
 
@@ -112,6 +113,24 @@ export async function submitLeadToGoogleSheet(
     track("lead", { label: sendData.question ? "Запитання" : sendData.Course });
   } catch (error) {
     track("lead_failed", { label: sendData.Course });
+    // Контакти — в адмінку, щоб менеджер міг зв'язатися з людиною
+    logFailedForm(
+      {
+        form: "lead",
+        name: sendData.name,
+        phone: sendData.phone,
+        email: sendData.email,
+        course: sendData.Course,
+        details: [
+          sendData.childAge && `Вік дитини: ${sendData.childAge}`,
+          sendData.Package && `Пакет: ${sendData.Package}`,
+          sendData.question && `Запитання: ${sendData.question}`,
+        ]
+          .filter(Boolean)
+          .join(". "),
+      },
+      error,
+    );
     throw error;
   } finally {
     clearTimeout(timeout);

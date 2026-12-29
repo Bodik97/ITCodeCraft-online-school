@@ -24,6 +24,9 @@ const conversionSendTo = adsSendTo?.trim() || "";
   import { captureAttribution } from "@/lib/attribution";
   // Власний збір подій для дашборда (analytics/); без PUBLIC_ITCC_EVENTS_ENDPOINT вимкнений
   import { startTracking } from "@/lib/track";
+  // Помилки JavaScript → адмінка, розділ «Помилки»
+  import { startErrorLog } from "@/lib/errorLog";
+  startErrorLog();
   captureAttribution();
   startTracking();
 </script>

@@ -4,6 +4,7 @@ import { aggregateLeads } from "./data.ts";
 import type { Row } from "./data.ts";
 import { demoSummary } from "./demo.ts";
 import { ga4Report, parseServiceAccount, sheetRows } from "./google.ts";
+import { listLogs, markForm, pendingCounts } from "./logs.ts";
 import { decideReview, deleteReview, listReviews, parseDecision } from "./reviews.ts";
 import { siteSummary } from "./site.ts";
 
@@ -156,6 +157,35 @@ async function summary(url: URL, email: string): Promise<Response> {
 	});
 }
 
+/** Вхід тримається на cookie, тому зміни приймаємо лише зі сторінки самої адмінки (захист від CSRF). */
+const isOwnPage = (request: Request, url: URL) => request.headers.get("Origin") === url.origin;
+
+/** /api/logs — розділ «Помилки»; /api/forms/<id> — позначка «Опрацьовано». */
+async function logs(request: Request, url: URL, email: string): Promise<Response> {
+	if (url.pathname === "/api/logs") {
+		return request.method === "GET"
+			? json(await listLogs(env.DB))
+			: json({ error: "method_not_allowed" }, 405);
+	}
+	const id = Number(/^\/api\/forms\/(\d{1,15})$/.exec(url.pathname)?.[1]);
+	if (!id) {
+		return json({ error: "not_found" }, 404);
+	}
+	if (request.method !== "POST") {
+		return json({ error: "method_not_allowed" }, 405);
+	}
+	if (!isOwnPage(request, url)) {
+		return json({ error: "forbidden" }, 403);
+	}
+	const body = await request.json<{ done?: unknown } | null>().catch(() => null);
+	if (typeof body?.done !== "boolean") {
+		return json({ error: "invalid" }, 400);
+	}
+	return (await markForm(env.DB, id, body.done, email))
+		? json({ ok: true })
+		: json({ error: "not_found" }, 404);
+}
+
 /** /api/reviews — список; /api/reviews/<id> — рішення (POST) або остаточне видалення (DELETE). */
 async function reviews(request: Request, url: URL, email: string): Promise<Response> {
 	if (url.pathname === "/api/reviews") {
@@ -170,13 +200,12 @@ async function reviews(request: Request, url: URL, email: string): Promise<Respo
 	if (request.method !== "POST" && request.method !== "DELETE") {
 		return json({ error: "method_not_allowed" }, 405);
 	}
-	// Вхід тримається на cookie, тому зміни приймаємо лише зі сторінки самої адмінки (захист від CSRF)
-	if (request.headers.get("Origin") !== url.origin) {
+	if (!isOwnPage(request, url)) {
 		return json({ error: "forbidden" }, 403);
 	}
 	let found: boolean;
 	if (request.method === "DELETE") {
-		found = await deleteReview(env.DB, id);
+		found = await deleteReview(env.DB, id, email);
 	} else {
 		const decision = parseDecision(await request.json().catch(() => null));
 		if (!decision) {
@@ -186,6 +215,12 @@ async function reviews(request: Request, url: URL, email: string): Promise<Respo
 	}
 	return found ? json({ ok: true }) : json({ error: "not_found" }, 404);
 }
+
+const SECTIONS = new Map([
+	["reviews", reviews],
+	["logs", logs],
+	["forms", logs],
+]);
 
 export default {
 	async fetch(request): Promise<Response> {
@@ -198,11 +233,12 @@ export default {
 			return auth;
 		}
 
-		if (/^\/api\/reviews(\/|$)/.test(url.pathname)) {
+		const section = SECTIONS.get(url.pathname.split("/")[2]);
+		if (section) {
 			try {
-				return await reviews(request, url, auth.email);
+				return await section(request, url, auth.email);
 			} catch (error) {
-				console.error("reviews", error instanceof Error ? error.message : error);
+				console.error(url.pathname, error instanceof Error ? error.message : error);
 				return json({ error: "internal" }, 500);
 			}
 		}
@@ -210,6 +246,9 @@ export default {
 			return json({ error: "method_not_allowed" }, 405);
 		}
 
+		if (url.pathname === "/api/counts") {
+			return json(await pendingCounts(env.DB));
+		}
 		if (url.pathname === "/api/me") {
 			return json({ user: auth.email, missing: missingSettings() });
 		}

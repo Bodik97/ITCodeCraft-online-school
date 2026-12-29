@@ -3,6 +3,8 @@
  * На сайт повертаються лише ті, які менеджер перевірив і опублікував (без телефону).
  * Без PUBLIC_ITCC_EVENTS_ENDPOINT показуються тільки відгуки з src/data/*.json.
  */
+import { serviceUrl } from "./service";
+
 export type ReviewPage = "home" | "roblox" | "minecraft" | "scratch" | "fullstack";
 
 export type PublishedReview = {
@@ -22,12 +24,7 @@ export type ReviewInput = Omit<PublishedReview, "id"> & {
 };
 
 const TIMEOUT_MS = 12000;
-// Той самий сервіс, що приймає події: …/e → …/reviews
-// Під час розробки за замовчуванням — локальний сервіс (`npm run admin`).
-const eventsEndpoint =
-  import.meta.env.PUBLIC_ITCC_EVENTS_ENDPOINT?.trim() ||
-  (import.meta.env.DEV ? "http://localhost:5180/e" : "");
-const endpoint = eventsEndpoint.replace(/\/e\/?$/, "/reviews");
+const endpoint = serviceUrl("/reviews");
 
 export async function submitReview(review: ReviewInput): Promise<void> {
   if (!endpoint) throw new Error("PUBLIC_ITCC_EVENTS_ENDPOINT is not set");

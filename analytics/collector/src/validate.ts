@@ -55,7 +55,7 @@ export function text(value: unknown, max: number): string {
 }
 
 /** Лише шлях сторінки, без параметрів. */
-const path = (value: unknown): string => {
+export const path = (value: unknown): string => {
 	const p = text(value, 200).split(/[?#]/)[0];
 	return p.startsWith("/") ? p : "";
 };

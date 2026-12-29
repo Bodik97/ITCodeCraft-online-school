@@ -17,6 +17,7 @@
 			<nav class="tabs" aria-label="Розділи адмінки">
 				<a href="/" aria-current="page">Аналітика</a>
 				<a href="/reviews">Відгуки <span class="badge" id="new-reviews" hidden></span></a>
+				<a href="/errors">Помилки <span class="badge" id="new-forms" hidden></span></a>
 			</nav>
 			<div class="who" id="who"></div>
 		</header>
@@ -884,17 +885,10 @@
 				}),
 			);
 			setPreset(30);
-
-			// Скільки відгуків чекає перевірки; якщо не вдалося дізнатися — просто без числа
-			fetch("/api/reviews", { credentials: "same-origin" })
-				.then((res) => (res.ok ? res.json() : null))
-				.then((data) => {
-					const n = data?.counts.new ?? 0;
-					$("#new-reviews").hidden = !n;
-					$("#new-reviews").textContent = n;
-					$("#new-reviews").setAttribute("aria-label", `нових: ${n}`);
-				})
-				.catch(() => {});
+		</script>
+		<script type="module">
+			import { drawBadges } from "/common.js";
+			void drawBadges();
 		</script>
 	</body>
 </html>
