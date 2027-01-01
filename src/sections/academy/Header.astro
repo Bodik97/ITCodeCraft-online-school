@@ -1,14 +1,12 @@
 ---
 import content from "@/data/academy.json";
-const { brand, header } = content;
+import Logo from "./Logo.astro";
+const { header } = content;
 ---
 
 <header class="ac-header">
   <div class="ac-wrap ac-header-row">
-    <a href={brand.homeUrl} class="ac-logo" aria-label={brand.homeLabel}>
-      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#7887ff"></rect><path d="m12 11-5 5 5 5M20 11l5 5-5 5" stroke="#0b1020" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      <span>{brand.primary}<span class="ac-accent">{brand.accent}</span></span>
-    </a>
+    <Logo />
     <nav class="ac-nav" aria-label={header.navLabel}>
       {header.links.map((link) => <a href={`#${link.id}`} class:list={[link.wideOnly && "ac-nav-wide"]}>{link.label}</a>)}
     </nav>

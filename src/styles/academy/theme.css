@@ -67,7 +67,10 @@ body.academy-site .ac-h3 { font-size: 19px; font-weight: 600; line-height: 1.3; 
 /* Шапка */
 .ac-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--ac-line); background: rgba(16, 21, 34, 0.86); backdrop-filter: blur(12px); }
 .ac-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; }
-.ac-logo { display: flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--ac-display); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.ac-logo { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 44px; font-family: "Nunito", system-ui, sans-serif; line-height: 1; white-space: nowrap; }
+.ac-logo b { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ac-ink); }
+.ac-logo small { font-size: 10px; font-weight: 700; letter-spacing: 3px; color: var(--ac-muted); }
+@media (max-width: 359px) { .ac-header .ac-logo small { letter-spacing: 2px; } }
 .ac-nav { display: none; gap: 26px; font-size: 15px; font-weight: 500; color: var(--ac-soft); }
 .ac-nav a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; transition: color 0.2s; }
 .ac-nav a:hover { color: var(--ac-ink); }
@@ -232,6 +235,7 @@ body.academy-site .ac-reviews-title { font-size: 24px; font-weight: 700; line-he
 .ac-step-min { padding: 4px 10px; border-radius: 8px; background: rgba(var(--ac-teal-rgb), 0.12); font-family: var(--ac-mono); font-size: 12px; color: var(--ac-teal); }
 
 /* Вартість: пакети */
+.ac-price-commitment { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 17px; font-weight: 600; line-height: 1.5; color: var(--ac-ink); }
 .ac-packages { display: grid; gap: 14px; margin-top: 28px; }
 .ac-package { display: flex; flex-direction: column; padding: 26px 22px 22px; }
 .ac-package.is-best { border-color: rgba(var(--ac-accent-rgb), 0.6); background: linear-gradient(160deg, rgba(var(--ac-accent-rgb), 0.16), rgba(var(--ac-teal-rgb), 0.05) 70%), var(--ac-surface); box-shadow: 0 30px 60px -36px rgba(var(--ac-accent-rgb), 0.8); }
@@ -293,7 +297,7 @@ body.academy-site .ac-modal-title { padding-right: 44px; font-size: 26px; font-w
 /* Футер і липка кнопка */
 .ac-footer { margin-top: auto; padding: 40px 20px 100px; border-top: 1px solid var(--ac-line); }
 .ac-footer-row { display: grid; gap: 32px; }
-.ac-footer-brand { font-family: var(--ac-display); font-size: 20px; font-weight: 700; }
+.ac-footer .ac-logo { align-items: flex-start; text-decoration: none; }
 .ac-footer-about { margin-top: 10px; max-width: 300px; font-size: 15px; line-height: 1.6; color: var(--ac-soft); }
 body.academy-site .ac-footer-title { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--ac-ink); }
 .ac-footer-contacts { display: grid; gap: 10px; margin-top: 12px; font-size: 15px; }

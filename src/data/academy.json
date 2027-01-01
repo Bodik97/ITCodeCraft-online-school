@@ -8,8 +8,10 @@
     "ogImageAlt": "ITCodeCraft — Full-Stack курс для дітей 12–17 років: дитина не лише користується технологіями, а створює їх"
   },
   "brand": {
-    "primary": "ITCode",
-    "accent": "Craft",
+    "prefix": "IT",
+    "accent": "Code",
+    "suffix": "Craft",
+    "tagline": "IT SCHOOL · ONLINE",
     "homeUrl": "/",
     "homeLabel": "ITCodeCraft — на головну"
   },
@@ -374,6 +376,7 @@
     ],
     "eyebrow": "Вартість",
     "text": "Усі заняття — індивідуально 1:1, по 60 хв. Чим більший пакет, тим нижча ціна уроку.",
+    "commitment": "Оплата пакетами, без зобов'язання на 2 роки",
     "currency": "грн",
     "perLessonLabel": "за урок",
     "lessonsLabel": "уроків",

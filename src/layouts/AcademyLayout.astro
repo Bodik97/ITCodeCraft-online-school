@@ -15,7 +15,7 @@ const jsonLd = JSON.stringify({
   inLanguage: meta.lang,
   provider: {
     "@type": "EducationalOrganization",
-    name: `${brand.primary}${brand.accent}`,
+    name: `${brand.prefix}${brand.accent}${brand.suffix}`,
     url: new URL("/", meta.canonical).href,
   },
 });
@@ -29,7 +29,7 @@ const jsonLd = JSON.stringify({
   lang={meta.lang}
   canonicalUrl={meta.canonical}
   bodyClass="academy-site"
-  fontsHref="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+  fontsHref="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@700;800&display=swap"
   revealSelector=".ac-reveal"
   progressCssVar="--ac-progress"
   progressBarClass="ac-scroll-progress"

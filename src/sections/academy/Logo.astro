@@ -1,0 +1,10 @@
+---
+// Те саме лого, що на головній (.h-logo), у кольорах темної теми
+import content from "@/data/academy.json";
+const { brand } = content;
+---
+
+<a href={brand.homeUrl} class="ac-logo" aria-label={brand.homeLabel}>
+  <b>{brand.prefix}<span class="ac-accent">{brand.accent}</span>{brand.suffix}</b>
+  <small>{brand.tagline}</small>
+</a>

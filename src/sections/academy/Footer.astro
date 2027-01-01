@@ -2,7 +2,8 @@
 import content from "@/data/academy.json";
 import main from "@/data/main.json";
 import review from "@/data/review.json";
-const { brand, footer } = content;
+import Logo from "./Logo.astro";
+const { footer } = content;
 const { phone, linkPhone, email, showSocialLinks, socialLinks, copyrightSuffix } = main.footerSection;
 const { invite } = review;
 const year = new Date().getFullYear();
@@ -12,7 +13,7 @@ const year = new Date().getFullYear();
   <div class="ac-wrap">
     <div class="ac-footer-row">
       <div>
-        <p class="ac-footer-brand">{brand.primary}<span class="ac-accent">{brand.accent}</span></p>
+        <Logo />
         <p class="ac-footer-about">{footer.about}</p>
       </div>
 
