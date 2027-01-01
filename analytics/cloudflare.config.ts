@@ -10,6 +10,7 @@ import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
  *   GOOGLE_SA_KEY       JSON-ключ сервісного акаунта Google (весь файл)
  *   GA4_PROPERTY_ID     числовий ID ресурсу GA4
  *   SHEET_ID            ID Google Таблиці заявок (з її адреси)
+ *   ANTHROPIC_API_KEY   ключ Claude API для «Підсумку тижня»
  */
 export default defineConfig({
 	worker: {
@@ -41,6 +42,7 @@ export default defineConfig({
 			GOOGLE_SA_KEY: bindings.secret(),
 			GA4_PROPERTY_ID: bindings.secret(),
 			SHEET_ID: bindings.secret(),
+			ANTHROPIC_API_KEY: bindings.secret(),
 		},
 	},
 });

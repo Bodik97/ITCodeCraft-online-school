@@ -11,6 +11,9 @@
 		"test": "vp test",
 		"typecheck": "cf workers types && vp check --no-fmt --no-lint"
 	},
+	"dependencies": {
+		"@anthropic-ai/sdk": "^1.25.0"
+	},
 	"devDependencies": {
 		"@cloudflare/oxlint-config": "0.3.0",
 		"@cloudflare/vite-plugin": "^2.0.0",

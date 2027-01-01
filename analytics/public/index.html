@@ -22,6 +22,17 @@
 			<div class="who" id="who"></div>
 		</header>
 		<main>
+			<section class="card weekly" aria-labelledby="weekly-h">
+				<div class="weekly-top">
+					<div>
+						<h2 id="weekly-h">Підсумок тижня</h2>
+						<p class="sub">Що змінилося за останні 7 повних днів і що перевірити. Увесь сайт</p>
+					</div>
+					<button type="button" class="btn primary" id="weekly-run">Скласти підсумок</button>
+				</div>
+				<div id="weekly-out" aria-live="polite"></div>
+			</section>
+
 			<div class="filters" role="group" aria-label="Період">
 				<div class="seg" id="presets">
 					<button type="button" data-days="7" aria-pressed="false">7 днів</button>
@@ -886,6 +897,7 @@
 			);
 			setPreset(30);
 		</script>
+		<script type="module" src="/weekly.js"></script>
 		<script type="module">
 			import { drawBadges } from "/common.js";
 			void drawBadges();

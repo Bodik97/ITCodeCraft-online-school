@@ -4,7 +4,9 @@ import schema from "../migrations/0001_events.sql?raw";
 import reviewsSchema from "../migrations/0002_reviews.sql?raw";
 import logsSchema from "../migrations/0003_logs.sql?raw";
 import { aggregateLeads, stage, toIsoDate } from "../src/data.ts";
+import { demoSummary } from "../src/demo.ts";
 import { siteSummary } from "../src/site.ts";
+import { compareWeeks, weekPeriods, writeDigest } from "../src/weekly.ts";
 
 const migrate = (sql: string) =>
 	env.DB.batch(
@@ -229,4 +231,81 @@ it("менеджер позначає збій форми опрацьовани
 	expect(await counts()).toMatchObject({ forms: 0 });
 	expect(await mark({ done: false })).toBe(200);
 	expect(await counts()).toMatchObject({ forms: 1 });
+});
+
+it("тиждень — 7 повних днів до вчора проти 7 попередніх", () => {
+	expect(weekPeriods(new Date("2027-01-15T10:00:00Z"))).toEqual({
+		current: { from: "2027-01-08", to: "2027-01-14" },
+		previous: { from: "2027-01-01", to: "2027-01-07" },
+	});
+});
+
+const weeks = () => {
+	const now = demoSummary("2027-01-08", "2027-01-14");
+	const before = demoSummary("2027-01-01", "2027-01-07", 11);
+	now.site.total.visits = 150;
+	before.site.total.visits = 100;
+	before.site.total.failed = 0;
+	before.site.sources.push({ key: "tiktok / social", visits: 5, leads: 1 });
+	return {
+		current_week: { from: "2027-01-08", to: "2027-01-14" },
+		previous_week: { from: "2027-01-01", to: "2027-01-07" },
+		previous_week_complete: true,
+		...compareWeeks(now, before),
+	};
+};
+
+it("порівнює тижні, не губить зниклі джерела й не ділить на нуль", () => {
+	const { site } = weeks();
+	expect(site.total.visits).toEqual({ now: 150, before: 100, change_pct: 50 });
+	expect(site.total.failed).toEqual({ now: 2, before: 0, change_pct: null });
+	expect(site.sources.find((s) => s.key === "tiktok / social")).toMatchObject({
+		visits: { now: 0, before: 5, change_pct: -100 },
+	});
+});
+
+const callWeekly = async (host: string, method: string, origin: string) =>
+	(await exports.default.fetch(`${host}/api/weekly`, { method, headers: { Origin: origin } }))
+		.status;
+
+it("підсумок тижня закритий без входу, для чужих сайтів і для GET", async () => {
+	expect(
+		await callWeekly("https://analytics.example.com", "POST", "https://analytics.example.com"),
+	).toBe(503);
+	expect(await callWeekly("http://localhost", "POST", "https://evil.example")).toBe(403);
+	expect(await callWeekly("http://localhost", "GET", "http://localhost")).toBe(405);
+});
+
+/** Відповідь Claude без мережі: справжніх (платних) запитів тести не роблять. */
+const reply = (stop: string, text: string) => async () =>
+	Response.json({
+		id: "msg_1",
+		type: "message",
+		role: "assistant",
+		model: "claude-opus-5-6",
+		content: [{ type: "text", text }],
+		stop_reason: stop,
+		usage: { input_tokens: 1, output_tokens: 1 },
+	});
+
+const denied = async () => Response.json({ error: { message: "bad key" } }, { status: 401 });
+
+it("повертає підсумок Claude, а збої — зрозумілим кодом", async () => {
+	const digest = {
+		headline: "Візитів побільшало",
+		changes: [{ tone: "good", text: "100 → 150" }],
+		checks: [{ action: "Перевірити форму", reason: "2 збої" }],
+	};
+	let sent = "";
+	const ok = await writeDigest("test", weeks(), async (_url, init) => {
+		sent = String(init?.body);
+		return reply("end_turn", JSON.stringify(digest))();
+	});
+	expect(ok).toEqual({ digest });
+	expect(sent).not.toMatch(/phone\\?":\s*\\?"|\+380/);
+
+	const failed = { error: "ai_failed" };
+	expect(await writeDigest("test", weeks(), reply("refusal", ""))).toEqual(failed);
+	expect(await writeDigest("test", weeks(), reply("max_tokens", '{"headline":'))).toEqual(failed);
+	expect(await writeDigest("test", weeks(), denied)).toEqual({ error: "ai_key" });
 });

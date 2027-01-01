@@ -3,8 +3,7 @@ import type { Row } from "./data.ts";
 import type { SiteSummary } from "./site.ts";
 
 /** Вигадані дані лише для локального перегляду (localhost без ключів Google). */
-export function demoSummary(from: string, to: string) {
-	let seed = 7;
+export function demoSummary(from: string, to: string, seed = 7) {
 	const rnd = () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
 	const days: Array<string> = [];
 	for (

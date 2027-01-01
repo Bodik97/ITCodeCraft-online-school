@@ -7,6 +7,8 @@ import { ga4Report, parseServiceAccount, sheetRows } from "./google.ts";
 import { listLogs, markForm, pendingCounts } from "./logs.ts";
 import { decideReview, deleteReview, listReviews, parseDecision } from "./reviews.ts";
 import { siteSummary } from "./site.ts";
+import { compareWeeks, weekPeriods, writeDigest } from "./weekly.ts";
+import type { Week } from "./weekly.ts";
 
 const SECURITY_HEADERS = {
 	"Cache-Control": "private, no-store",
@@ -216,10 +218,76 @@ async function reviews(request: Request, url: URL, email: string): Promise<Respo
 	return found ? json({ ok: true }) : json({ error: "not_found" }, 404);
 }
 
+/** Заявки з Google Таблиці за обидва тижні; без доступу до неї підсумок будується лише з подій сайту. */
+async function weeklyLeads(periods: ReturnType<typeof weekPeriods>) {
+	if (!isSet(env.GOOGLE_SA_KEY) || !isSet(env.SHEET_ID)) {
+		return null;
+	}
+	try {
+		const sa = parseServiceAccount(env.GOOGLE_SA_KEY);
+		const [rows, spend] = await Promise.all([
+			sheetRows(sa, env.SHEET_ID, env.LEADS_SHEET),
+			// Аркуша витрат може не бути
+			sheetRows(sa, env.SHEET_ID, env.SPEND_SHEET).catch((): Array<Row> => []),
+		]);
+		const of = ({ from, to }: { from: string; to: string }) =>
+			aggregateLeads(rows, spend, from, to);
+		return { current: of(periods.current), previous: of(periods.previous) };
+	} catch (error) {
+		console.error("weekly_leads", error instanceof Error ? error.message : error);
+		return null;
+	}
+}
+
+/** POST /api/weekly — підсумок тижня від Claude. Запит платний, тому лише за натисканням кнопки. */
+async function weekly(request: Request, url: URL): Promise<Response> {
+	if (url.pathname !== "/api/weekly") {
+		return json({ error: "not_found" }, 404);
+	}
+	if (request.method !== "POST") {
+		return json({ error: "method_not_allowed" }, 405);
+	}
+	if (!isOwnPage(request, url)) {
+		return json({ error: "forbidden" }, 403);
+	}
+	if (!isSet(env.ANTHROPIC_API_KEY)) {
+		return json({ error: "ai_not_configured" }, 503);
+	}
+	const periods = weekPeriods(new Date());
+	const { current, previous } = periods;
+	const [siteNow, siteBefore, leads] = await Promise.all([
+		siteSummary(env.DB, current.from, current.to),
+		siteSummary(env.DB, previous.from, previous.to),
+		weeklyLeads(periods),
+	]);
+	let now: Week = { site: siteNow, leads: leads?.current ?? null };
+	let before: Week = { site: siteBefore, leads: leads?.previous ?? null };
+	let complete = siteNow.since !== null && siteNow.since <= previous.from;
+	const demo = isLocal(url) && !siteNow.since;
+	if (demo) {
+		now = demoSummary(current.from, current.to);
+		before = demoSummary(previous.from, previous.to, 11);
+		complete = true;
+	}
+	if (!now.site.total.visits && !now.leads?.total.leads) {
+		return json({ error: "no_data" }, 409);
+	}
+	const result = await writeDigest(env.ANTHROPIC_API_KEY, {
+		current_week: current,
+		previous_week: previous,
+		previous_week_complete: complete,
+		...compareWeeks(now, before),
+	});
+	return "error" in result
+		? json(result, 502)
+		: json({ ...result.digest, ...current, demo, complete });
+}
+
 const SECTIONS = new Map([
 	["reviews", reviews],
 	["logs", logs],
 	["forms", logs],
+	["weekly", weekly],
 ]);
 
 export default {
